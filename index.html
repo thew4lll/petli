@@ -271,6 +271,12 @@ dialog::backdrop{background:rgb(0 0 0/.45)}
       <input class="in" id="f-title" autocomplete="off" placeholder="Оновити закордонний паспорт">
       <label class="fl" for="f-sphere">Сфера</label>
       <select class="in" id="f-sphere"></select>
+      <div id="f-snew" hidden>
+        <div style="display:flex;gap:8px;margin-top:8px">
+          <input class="in" id="f-snew-name" placeholder="Назва нової сфери" autocomplete="off" aria-label="Назва нової сфери" style="flex:1;min-width:0">
+          <button type="button" class="btn pri" data-act="sp-new-inline">Додати</button>
+        </div>
+      </div>
       <span class="fl">Дедлайн</span>
       <div class="two dl2">
         <div class="seg" role="group" aria-label="Тип дедлайну" style="display:flex">
@@ -691,13 +697,17 @@ const readSteps=()=>[...$('f-steps').querySelectorAll('.st')].map(r=>({id:r.data
 function openEditor(id,draft){
   editId=id;const n=todayN();const t=id?tasks.find(x=>x.id===id):null;if(id&&!t)return;
   $('t-h').textContent=t?'Задача':'Нова задача';
-  $('f-sphere').innerHTML='<option value="">Без сфери</option>'+sortedS().map(s=>'<option value="'+esc(s.id)+'">'+esc(s.name||'Без назви')+'</option>').join('');
+  sphereOpts();$('f-snew').hidden=true;$('f-snew-name').value='';
   const v=draft||(t?{title:t.title||'',sphere:sph(t.sphereId)?t.sphereId:'',dtype:t.dtype==='fixed'?'fixed':'soft',deadline:t.deadline||'',start:t.hyperOld?'2026-01-01':(t.start||''),old:!!t.hyperOld,steps:(t.steps||[]).map(x=>({...x})),ffrom:(t.focus&&t.focus[0]&&t.focus[0].from)||'',fto:(t.focus&&t.focus[0]&&t.focus[0].to)||''}:{title:'',sphere:ui.sel.length===1&&ui.sel[0]!=='none'?ui.sel[0]:'',dtype:'soft',deadline:ds(n+30),start:ds(n),old:false,steps:[],ffrom:'',fto:''});
   $('f-title').value=v.title;$('f-sphere').value=v.sphere;setDtype(v.dtype);$('f-deadline').value=v.deadline;$('f-start').value=v.start;$('f-old').checked=v.old;syncOld();$('f-ffrom').value=v.ffrom;$('f-fto').value=v.fto;lastAuto=curAuto();setFocusMode(v.fon??!!v.ffrom);renderSteps(v.steps||[],role!=='main');
   $('f-err').hidden=true;$('f-done').hidden=!t;$('f-del').hidden=!t;$('f-del').textContent='Видалити';$('f-done').textContent=t&&t.status==='done'?'Повернути у відкриті':'Зроблено';
   const ro=role!=='main';['f-title','f-sphere','f-deadline','f-start','f-old','f-ffrom','f-fto'].forEach(i=>{$(i).disabled=ro||(i==='f-start'&&$('f-old').checked)});$('f-save').hidden=ro;if(ro){$('f-done').hidden=true;$('f-del').hidden=true}
   if(!dlgT.open)dlgT.showModal();if(!t&&!ro)$('f-title').focus();
 }
+function sphereOpts(){$('f-sphere').innerHTML='<option value="">Без сфери</option>'+sortedS().map(s=>'<option value="'+esc(s.id)+'">'+esc(s.name||'Без назви')+'</option>').join('')+(role==='main'?'<option value="__new">+ Нова сфера…</option>':'')}
+function addInlineSphere(){const nm=$('f-snew-name').value.trim();if(!nm){$('f-snew-name').focus();return null}const ex=spheres.find(s=>String(s.name||'').trim().toLowerCase()===nm.toLowerCase());const s=ex||newSphere(nm);sphereOpts();$('f-sphere').value=s.id;$('f-snew').hidden=true;$('f-snew-name').value='';draw();return s}
+$('f-sphere').addEventListener('change',()=>{const nw=$('f-sphere').value==='__new';$('f-snew').hidden=!nw;if(nw)$('f-snew-name').focus()});
+$('f-snew-name').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();if(role==='main')addInlineSphere()}});
 const readForm=()=>({title:$('f-title').value,sphere:$('f-sphere').value,dtype:dlgT.dataset.dtype||'soft',deadline:$('f-deadline').value,start:$('f-start').value,old:$('f-old').checked,steps:readSteps(),ffrom:$('f-ffrom').value,fto:$('f-fto').value,fon:dlgT.dataset.focus==='on'});
 function err(s){$('f-err').textContent=s;$('f-err').hidden=false}
 $('task-form').addEventListener('submit',e=>{e.preventDefault();if(role!=='main')return;const v=readForm(),n=todayN();
@@ -708,6 +718,8 @@ $('task-form').addEventListener('submit',e=>{e.preventDefault();if(role!=='main'
   if(v.fon&&(!pd(v.ffrom)||!pd(v.fto)))return err('Вкажи обидві дати фокусу або вибери «Без фокусу».');
   if(v.fon&&pd(v.fto)<pd(v.ffrom))return err('Кінець фокусу раніше за початок.');
   const stp=v.steps.filter(x=>x.text||x.date);if(stp.some(x=>!x.text))return err('У кроку з датою немає тексту.');
+  if(v.sphere==='__new'&&!$('f-snew-name').value.trim())return err('Впиши назву нової сфери або вибери іншу зі списку.');
+  if(v.sphere==='__new')v.sphere=addInlineSphere().id;
   const t=editId?tasks.find(x=>x.id===editId):null;
   const o={...(t||{id:uid0('t'),status:'open',doneAt:null,created:stamp()}),title:v.title.trim(),sphereId:v.sphere||null,dtype:v.dtype==='fixed'?'fixed':'soft',deadline:v.deadline,start:st,hyperOld:v.old,steps:stp.map(x=>({id:x.id||uid0('k'),text:x.text,date:pd(x.date)!=null?x.date:null,done:!!x.done})),focus:v.fon?[{from:v.ffrom,to:v.fto}]:[],updated:stamp()};
   delete o.nextStep;delete o.planDate;
@@ -726,7 +738,8 @@ function openList(key){const n=todayN();const items=visible(n).filter(t=>keyOf(t
 function drawSpheres(open){const ss=sortedS();$('s-body').innerHTML=ss.length?ss.map((s,i)=>{const c=colorOf(s.id);const pal=open===s.id?'<div class="pal">'+PAL.map((p,j)=>'<button type="button" data-act="sp-color" data-v="'+esc(s.id)+'" data-c="'+p+'" aria-pressed="'+(s.color===p)+'" aria-label="'+PALN[j]+'" style="background:var(--'+p+')"></button>').join('')+'<label>Свій <input type="color" id="sp-custom-'+esc(s.id)+'" data-sid="'+esc(s.id)+'" value="'+(/^#[0-9a-f]{6}$/i.test(s.color||'')?s.color:'#888888')+'"></label></div>':'';return'<div class="spr"><button type="button" class="sw" data-act="sp-pal" data-v="'+esc(s.id)+'" aria-label="Змінити колір" style="background:'+c+'"></button><input class="in" id="sp-name-'+esc(s.id)+'" data-sid="'+esc(s.id)+'" value="'+esc(s.name||'')+'" aria-label="Назва сфери"><button type="button" class="btn" data-act="sp-up" data-v="'+esc(s.id)+'" aria-label="Вище"'+(i?'':' disabled')+'>↑</button><button type="button" class="btn" data-act="sp-del" data-v="'+esc(s.id)+'">Видалити</button></div>'+pal}).join(''):'<p class="mute" style="margin:4px 0 0">Сфер ще немає. Додай першу нижче.</p>';
   $('s-body').querySelectorAll('input[data-sid]').forEach(el=>el.addEventListener('change',()=>{const s=sph(el.dataset.sid);if(!s)return;if(el.type==='color')put('s',{...s,color:el.value});else{const v=el.value.trim();if(!v){el.value=s.name||'';return}put('s',{...s,name:v})}draw();if(el.type==='color')drawSpheres(s.id)}))}
 let palOpen=null,delArm=null;
-$('s-add').addEventListener('submit',e=>{e.preventDefault();const v=$('s-new').value.trim();if(!v)return;const used=spheres.map(s=>s.color);const c=PAL.find(p=>!used.includes(p))||PAL[spheres.length%8];const ord=spheres.reduce((m,s)=>Math.max(m,s.order??0),0)+1;put('s',{id:uid0('s'),name:v,color:c,order:ord});$('s-new').value='';drawSpheres(palOpen);draw()});
+function newSphere(name){const used=spheres.map(s=>s.color);const c=PAL.find(p=>!used.includes(p))||PAL[spheres.length%8];const ord=spheres.reduce((m,s)=>Math.max(m,s.order??0),0)+1;const o={id:uid0('s'),name,color:c,order:ord};put('s',o);return o}
+$('s-add').addEventListener('submit',e=>{e.preventDefault();const v=$('s-new').value.trim();if(!v)return;newSphere(v);$('s-new').value='';drawSpheres(palOpen);draw()});
 
 function decideView(mode2){const n=todayN();const q=queue(n);const t=q[0];const body=$('d-body');
   if(!t){body.innerHTML='<p>Більше нічого не чекає рішення.</p><div class="acts"><button class="btn pri" data-act="close">Готово</button></div>';return}
@@ -787,6 +800,7 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');
     case'sphere-list':openList(v);break;
     case'close':{const d=el.closest('dialog');if(d)d.close();break}
     case'dtype':if(role==='main'){setDtype(v);refreshAuto()}break;
+    case'sp-new-inline':if(need())break;addInlineSphere();break;
     case'focus-mode':if(role==='main'){setFocusMode(v==='on');refreshAuto();$('f-err').hidden=true}break;
     case'step-add':{if(role!=='main')break;$('f-steps').insertAdjacentHTML('beforeend',stepRow({id:uid0('k'),text:'',date:null,done:false}));$('f-steps').lastElementChild.querySelector('.st-text').focus();break}
     case'step-del':{if(role!=='main')break;const r=el.closest('.st');if(r)r.remove();if(!$('f-steps').querySelector('.st'))renderSteps([],false);break}
