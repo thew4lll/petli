@@ -248,6 +248,10 @@ dialog::backdrop{background:rgb(0 0 0/.45)}
 .hint{font-size:13px;color:var(--mute);margin:4px 0 0}
 .li{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;padding:12px 2px;min-height:52px}
 .li:last-child{border-bottom:0}
+.lr{display:flex;align-items:center;border-bottom:1px solid var(--line)}.lr:last-child{border-bottom:0}.lr .li{border-bottom:0;padding-left:0}
+.dbx{flex:none;display:flex;align-items:center;justify-content:center;width:40px;min-height:44px;cursor:pointer}
+.dbx input{width:20px;height:20px;margin:0;cursor:pointer;accent-color:var(--ink)}
+.rw{position:relative}.rw>.dbx{position:absolute;left:-4px;top:0;min-height:34px;z-index:3}.rw .lb{padding-left:34px}
 .li i{flex:none;width:10px;height:10px;border-radius:50%}
 .li span{flex:1}
 .li small{display:block;font-size:13px;color:var(--mute)}
@@ -522,7 +526,7 @@ function draw(){
   else if(!openT().length)h='<div class="empty"><h2>'+(tasks.length?'Усі петлі закриті':'Почни з однієї петлі')+'</h2><p>'+(tasks.length?'Відкритих задач немає. Зроблені лежать унизу сторінки.':'Додай першу задачу. Сфери з кольорами можна створити кнопкою «Сфери».')+'</p><div><button class="btn pri" data-act="add">+ Задача</button>'+(tasks.length?'':'<button class="btn" data-act="import">Перенести з попереднього трекера</button><button class="btn ghost" data-act="demo">Подивитися на прикладах</button>')+'</div></div>';
   else{const list=visible(n),gs=groups(list);
     if(!list.length)h='<div class="empty"><h2>Під ці фільтри нічого не підходить</h2><p>'+(ui.focus?'Зараз у фокусі нічого немає.':'Спробуй інші сфери або план.')+'</p><div><button class="btn" data-act="reset-filters">Скинути фільтри</button></div></div>';
-    else if(ui.scale==='week')gs.forEach(g=>{h+='<div class="gh"><i style="background:'+g.color+'"></i>'+esc(g.name)+' · '+g.items.length+'</div>';g.items.forEach(t=>{h+='<button class="row" data-act="edit" data-v="'+esc(t.id)+'"><span class="lb"><b>'+esc(t.title||'Без назви')+'</b><small>'+esc(meta(t,n))+'</small></span><span class="trk">'+taskBar(t,a,b,n,g.color)+'</span></button>'})});
+    else if(ui.scale==='week')gs.forEach(g=>{h+='<div class="gh"><i style="background:'+g.color+'"></i>'+esc(g.name)+' · '+g.items.length+'</div>';g.items.forEach(t=>{const row='<button class="row" data-act="edit" data-v="'+esc(t.id)+'"><span class="lb"><b>'+esc(t.title||'Без назви')+'</b><small>'+esc(meta(t,n))+'</small></span><span class="trk">'+taskBar(t,a,b,n,g.color)+'</span></button>';h+=role==='main'?'<div class="rw">'+tickBox(t)+row+'</div>':row})});
     else if(ui.scale==='month')h=monthGrid(gs,n);
     else gs.forEach(g=>{h+='<button class="row sr" data-act="sphere-list" data-v="'+esc(g.key)+'"><span class="lb"><b><em style="background:'+g.color+'"></em>'+esc(g.name)+' · '+g.items.length+'</b></span><span class="trk">'+aggBar(g.items,a,b,n,g.color)+'</span></button>'});
   }
@@ -732,8 +736,9 @@ const saveSnooze=()=>{try{localStorage.setItem('loops.snooze',JSON.stringify(sno
 
 function openList(key){const n=todayN();const items=visible(n).filter(t=>keyOf(t)===key).sort((x,y)=>T(x).dl-T(y).dl);const name=key==='none'?'Без сфери':(sph(key)?.name||'Без назви');const c=key==='none'?'var(--none)':colorOf(key);
   $('l-h').textContent=name+' · '+items.length;
-  $('l-body').innerHTML=items.map(t=>{const d=T(t);const f=d.ff?' · фокус '+fmt(d.ff[0])+'–'+fmt(d.ff[1]):'';return'<button class="li" data-act="edit" data-v="'+esc(t.id)+'"><i style="background:'+c+'"></i><span>'+esc(t.title||'Без назви')+'<small>'+esc(meta(t,n)+f)+'</small>'+(d.plan?'<small>'+esc(stepsLine(t))+'</small>':'')+'</span></button>'}).join('')||'<p class="mute">Немає задач під поточні фільтри.</p>';
-  const dlg=$('dlg-list');if(!dlg.open)dlg.showModal()}
+  $('l-body').innerHTML=items.map(t=>{const d=T(t);const f=d.ff?' · фокус '+fmt(d.ff[0])+'–'+fmt(d.ff[1]):'';const li='<button class="li" data-act="edit" data-v="'+esc(t.id)+'"><i style="background:'+c+'"></i><span>'+esc(t.title||'Без назви')+'<small>'+esc(meta(t,n)+f)+'</small>'+(d.plan?'<small>'+esc(stepsLine(t))+'</small>':'')+'</span></button>';return role==='main'?'<div class="lr">'+tickBox(t)+li+'</div>':li}).join('')||'<p class="mute">Немає задач під поточні фільтри.</p>';
+  const dlg=$('dlg-list');dlg.dataset.key=key;if(!dlg.open)dlg.showModal()}
+function tickBox(t){return'<label class="dbx" title="Позначити виконаною"><input type="checkbox" data-act="tick" data-v="'+esc(t.id)+'" aria-label="Виконано: '+esc(t.title||'Без назви')+'"></label>'}
 
 function drawSpheres(open){const ss=sortedS();$('s-body').innerHTML=ss.length?ss.map((s,i)=>{const c=colorOf(s.id);const pal=open===s.id?'<div class="pal">'+PAL.map((p,j)=>'<button type="button" data-act="sp-color" data-v="'+esc(s.id)+'" data-c="'+p+'" aria-pressed="'+(s.color===p)+'" aria-label="'+PALN[j]+'" style="background:var(--'+p+')"></button>').join('')+'<label>Свій <input type="color" id="sp-custom-'+esc(s.id)+'" data-sid="'+esc(s.id)+'" value="'+(/^#[0-9a-f]{6}$/i.test(s.color||'')?s.color:'#888888')+'"></label></div>':'';return'<div class="spr"><button type="button" class="sw" data-act="sp-pal" data-v="'+esc(s.id)+'" aria-label="Змінити колір" style="background:'+c+'"></button><input class="in" id="sp-name-'+esc(s.id)+'" data-sid="'+esc(s.id)+'" value="'+esc(s.name||'')+'" aria-label="Назва сфери"><button type="button" class="btn" data-act="sp-up" data-v="'+esc(s.id)+'" aria-label="Вище"'+(i?'':' disabled')+'>↑</button><button type="button" class="btn" data-act="sp-del" data-v="'+esc(s.id)+'">Видалити</button></div>'+pal}).join(''):'<p class="mute" style="margin:4px 0 0">Сфер ще немає. Додай першу нижче.</p>';
   $('s-body').querySelectorAll('input[data-sid]').forEach(el=>el.addEventListener('change',()=>{const s=sph(el.dataset.sid);if(!s)return;if(el.type==='color')put('s',{...s,color:el.value});else{const v=el.value.trim();if(!v){el.value=s.name||'';return}put('s',{...s,name:v})}draw();if(el.type==='color')drawSpheres(s.id)}))}
@@ -805,6 +810,7 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');
     case'step-add':{if(role!=='main')break;$('f-steps').insertAdjacentHTML('beforeend',stepRow({id:uid0('k'),text:'',date:null,done:false}));$('f-steps').lastElementChild.querySelector('.st-text').focus();break}
     case'step-del':{if(role!=='main')break;const r=el.closest('.st');if(r)r.remove();if(!$('f-steps').querySelector('.st'))renderSteps([],false);break}
     case'dc-stepdone':{const t=tasks.find(x=>x.id===$('d-body').dataset.tid);if(t){const sid=$('d-body').dataset.sid;put('t',{...t,steps:(t.steps||[]).map(x=>x.id===sid?{...x,done:true}:x),updated:stamp()});draw()}decideView();break}
+    case'tick':{if(need()){el.checked=false;break}const t=tasks.find(x=>x.id===v);if(!t||t.status==='done')break;put('t',{...t,status:'done',doneAt:ds(n),updated:stamp()});draw();status('Петлю закрито: «'+(t.title||'')+'». Вона в «Зроблених».');const ld=$('dlg-list');if(ld.open&&ld.dataset.key){openList(ld.dataset.key);if(!ld.querySelector('.li'))ld.close()}break}
     case'mark-done':{if(need())break;const t=tasks.find(x=>x.id===editId);if(!t)break;const back=t.status==='done';put('t',{...t,status:back?'open':'done',doneAt:back?null:ds(n),updated:stamp()});dlgT.close();draw();status(back?'Задачу повернуто у відкриті.':'Петлю закрито: «'+(t.title||'')+'».');break}
     case'del-task':{if(need())break;if(el.textContent!=='Точно видалити?'){el.textContent='Точно видалити?';break}del('t',editId);dlgT.close();draw();break}
     case'spheres':if(need())break;palOpen=null;drawSpheres(null);$('dlg-spheres').showModal();break;
@@ -820,7 +826,7 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');
     case'dc-split-save':applyDecide(true);break;
     case'dc-unfocus':{const t=tasks.find(x=>x.id===$('d-body').dataset.tid);if(t){put('t',{...t,focus:[],updated:stamp()});draw()}decideView();break}
     case'dc-later':{const id=$('d-body').dataset.tid;snooze[id]=n+1;saveSnooze();draw();decideView();break}
-    case'done':{const items=tasks.filter(t=>t.status==='done').sort((x,y)=>String(y.doneAt||'').localeCompare(String(x.doneAt||'')));$('l-h').textContent='Зроблені · '+items.length;$('l-body').innerHTML=items.map(t=>'<button class="li" data-act="edit" data-v="'+esc(t.id)+'"><i style="background:'+colorOf(t.sphereId)+'"></i><span>'+esc(t.title||'Без назви')+'<small>'+(t.doneAt&&pd(t.doneAt)!=null?'закрито '+esc(fmtY(pd(t.doneAt))):'закрито')+'</small></span></button>').join('')||'<p class="mute">Ще жодної закритої петлі.</p>';const d=$('dlg-list');if(!d.open)d.showModal();break}
+    case'done':{const items=tasks.filter(t=>t.status==='done').sort((x,y)=>String(y.doneAt||'').localeCompare(String(x.doneAt||'')));$('dlg-list').dataset.key='';$('l-h').textContent='Зроблені · '+items.length;$('l-body').innerHTML=items.map(t=>'<button class="li" data-act="edit" data-v="'+esc(t.id)+'"><i style="background:'+colorOf(t.sphereId)+'"></i><span>'+esc(t.title||'Без назви')+'<small>'+(t.doneAt&&pd(t.doneAt)!=null?'закрито '+esc(fmtY(pd(t.doneAt))):'закрито')+'</small></span></button>').join('')||'<p class="mute">Ще жодної закритої петлі.</p>';const d=$('dlg-list');if(!d.open)d.showModal();break}
     case'csv':download('petli-'+ds(n)+'.csv','\ufeff'+csv(),'text/csv;charset=utf-8');break;
     case'json':download('petli-'+ds(n)+'.json',JSON.stringify({app:'Незакриті петлі',format:1,v:DV,saved:localSaved||stamp(),spheres,tasks},null,2),'application/json');break;
     case'demo':if(need())break;demo();break;
