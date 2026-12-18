@@ -286,12 +286,18 @@ dialog::backdrop{background:rgb(0 0 0/.45)}
       <div id="f-steps" class="steps"></div>
       <button type="button" class="btn ghost ed addst" id="f-step-add" data-act="step-add">+ Крок</button>
       <p class="hint">Задача має план, поки є хоча б один невиконаний крок. Дата кроку необов'язкова: крок із датою видно крапкою на календарі.</p>
-      <span class="fl">Період фокусу</span>
-      <div class="two">
-        <input class="in" type="date" id="f-ffrom" aria-label="Фокус з">
-        <input class="in" type="date" id="f-fto" aria-label="Фокус по">
+      <span class="fl">Фокус</span>
+      <div class="seg" role="group" aria-label="Фокус" style="display:flex">
+        <button type="button" id="f-foff" data-act="focus-mode" data-v="off" style="flex:1">Без фокусу</button>
+        <button type="button" id="f-fon" data-act="focus-mode" data-v="on" style="flex:1">З фокусом</button>
       </div>
-      <p class="hint" id="f-fhint" hidden>Для фіксованого дедлайну фокус сам ставиться на 7 днів перед ним. Дати можна змінити.</p>
+      <div id="f-fbox" hidden>
+        <div class="two" style="margin-top:8px">
+          <input class="in" type="date" id="f-ffrom" aria-label="Фокус з">
+          <input class="in" type="date" id="f-fto" aria-label="Фокус по">
+        </div>
+        <p class="hint" id="f-fhint" hidden>Для фіксованого дедлайну фокус ставиться на 7 днів перед ним. Дати можна змінити.</p>
+      </div>
       <p class="err" id="f-err" hidden></p>
       <div class="acts">
         <button type="submit" class="btn pri" id="f-save">Зберегти</button>
@@ -416,7 +422,6 @@ function normT(t,mig){const o={...t};
   else o.steps=o.steps.filter(x=>x&&typeof x==='object').map(x=>({id:typeof x.id==='string'&&x.id?x.id:uid0('k'),text:String(x.text??''),date:pd(x.date)!=null?x.date:null,done:!!x.done}));
   delete o.nextStep;delete o.planDate;
   if(!Array.isArray(o.focus))o.focus=[];
-  if(mig&&o.dtype==='fixed'&&o.status!=='done'&&!o.focus.length){const f=autoF(o);if(f)o.focus=[{from:f[0],to:f[1]}]}
   return o}
 const openSteps=t=>(t.steps||[]).filter(s=>!s.done&&String(s.text||'').trim());
 const datedOpen=t=>openSteps(t).filter(s=>pd(s.date)!=null);
@@ -439,7 +444,7 @@ const colorOf=id=>{const s=sph(id);if(!s)return'var(--none)';const c=String(s.co
 const keyOf=t=>t.sphereId&&sph(t.sphereId)?t.sphereId:'none';
 const T=t=>{const s=t.hyperOld?OLD:(pd(t.start)??pd(t.deadline)??todayN());const dl=pd(t.deadline)??s;const f=Array.isArray(t.focus)?t.focus[0]:null;const a=f&&pd(f.from),b=f&&pd(f.to);return{s,dl,ff:a!=null&&b!=null?[Math.min(a,b),Math.max(a,b)]:null,plan:openSteps(t).length>0,fixed:t.dtype==='fixed'}};
 const openT=()=>tasks.filter(t=>t.status!=='done');
-const inFocus=(t,n)=>{const d=T(t);if(d.ff&&d.ff[0]<=n&&d.ff[1]>=n)return true;return d.dl<n};
+const inFocus=(t,n)=>{const d=T(t);if(!d.ff)return false;if(d.ff[0]<=n&&d.ff[1]>=n)return true;return d.dl<n};
 const reasonOf=(t,n)=>{const d=T(t);if(!d.fixed&&d.dl<n)return'soft';if(d.ff&&d.ff[1]<n&&!(d.fixed&&d.ff[1]>=d.dl))return'focus';if(overdueStep(t,n))return'step';return null};
 const queue=n=>openT().filter(t=>reasonOf(t,n)&&!((snooze[t.id]||0)>n)).sort((a,b)=>T(a).dl-T(b).dl);
 const visible=n=>openT().filter(t=>{if(ui.hideOld&&t.hyperOld)return false;if(ui.sel.length&&!ui.sel.includes(keyOf(t)))return false;const p=T(t).plan;if(ui.plan==='yes'&&!p)return false;if(ui.plan==='no'&&p)return false;if(ui.focus&&!inFocus(t,n))return false;return true});
@@ -674,10 +679,12 @@ function chooseRole(r){role=r;lsSet('petli.role',r);document.body.classList.togg
 let editId=null;
 const dlgT=$('dlg-task');
 function setDtype(v){$('f-soft').setAttribute('aria-pressed',v!=='fixed');$('f-fixed').setAttribute('aria-pressed',v==='fixed');dlgT.dataset.dtype=v}
+function fHint(){$('f-fhint').hidden=!(role==='main'&&dlgT.dataset.focus==='on'&&(dlgT.dataset.dtype||'soft')==='fixed')}
+function setFocusMode(on){$('f-foff').setAttribute('aria-pressed',!on);$('f-fon').setAttribute('aria-pressed',!!on);dlgT.dataset.focus=on?'on':'off';$('f-fbox').hidden=!on;fHint()}
 function syncOld(){const o=$('f-old').checked;$('f-start').disabled=o;if(o)$('f-start').value='2026-01-01'}
 let lastAuto=null;
 const curAuto=()=>(dlgT.dataset.dtype||'soft')!=='fixed'?null:autoF({deadline:$('f-deadline').value,start:$('f-start').value,hyperOld:$('f-old').checked});
-function refreshAuto(){if(role!=='main')return;const f=$('f-ffrom').value,t2=$('f-fto').value;const was=(!f&&!t2)||(lastAuto&&f===lastAuto[0]&&t2===lastAuto[1]);const na=curAuto();if(was){$('f-ffrom').value=na?na[0]:'';$('f-fto').value=na?na[1]:''}lastAuto=na;$('f-fhint').hidden=(dlgT.dataset.dtype||'soft')!=='fixed'}
+function refreshAuto(){if(role!=='main')return;const f=$('f-ffrom').value,t2=$('f-fto').value;const was=(!f&&!t2)||(lastAuto&&f===lastAuto[0]&&t2===lastAuto[1]);const na=curAuto();if(was){$('f-ffrom').value=na?na[0]:'';$('f-fto').value=na?na[1]:''}lastAuto=na;fHint()}
 function stepRow(s){return'<div class="st'+(s.done?' done':'')+'" data-sid="'+esc(s.id)+'"><input type="checkbox" class="st-done" aria-label="Крок виконано"'+(s.done?' checked':'')+'><input class="in st-text" autocomplete="off" placeholder="Наступний конкретний крок" value="'+esc(s.text||'')+'" aria-label="Крок"><input class="in st-date" type="date" value="'+esc(s.date||'')+'" aria-label="Дата кроку"><button type="button" class="btn ghost ed st-del" data-act="step-del" aria-label="Видалити крок">✕</button></div>'}
 function renderSteps(list,ro){if(ro&&!list.length){$('f-steps').innerHTML='<p class="hint" style="margin:0">Кроків ще немає.</p>';return}const l=list.length?list:[{id:uid0('k'),text:'',date:null,done:false}];$('f-steps').innerHTML=l.map(stepRow).join('');$('f-steps').querySelectorAll('input').forEach(i=>{i.disabled=!!ro;if(ro&&i.classList.contains('st-date')&&!i.value)i.hidden=true})}
 const readSteps=()=>[...$('f-steps').querySelectorAll('.st')].map(r=>({id:r.dataset.sid,text:r.querySelector('.st-text').value.trim(),date:r.querySelector('.st-date').value||null,done:r.querySelector('.st-done').checked}));
@@ -686,23 +693,23 @@ function openEditor(id,draft){
   $('t-h').textContent=t?'Задача':'Нова задача';
   $('f-sphere').innerHTML='<option value="">Без сфери</option>'+sortedS().map(s=>'<option value="'+esc(s.id)+'">'+esc(s.name||'Без назви')+'</option>').join('');
   const v=draft||(t?{title:t.title||'',sphere:sph(t.sphereId)?t.sphereId:'',dtype:t.dtype==='fixed'?'fixed':'soft',deadline:t.deadline||'',start:t.hyperOld?'2026-01-01':(t.start||''),old:!!t.hyperOld,steps:(t.steps||[]).map(x=>({...x})),ffrom:(t.focus&&t.focus[0]&&t.focus[0].from)||'',fto:(t.focus&&t.focus[0]&&t.focus[0].to)||''}:{title:'',sphere:ui.sel.length===1&&ui.sel[0]!=='none'?ui.sel[0]:'',dtype:'soft',deadline:ds(n+30),start:ds(n),old:false,steps:[],ffrom:'',fto:''});
-  $('f-title').value=v.title;$('f-sphere').value=v.sphere;setDtype(v.dtype);$('f-deadline').value=v.deadline;$('f-start').value=v.start;$('f-old').checked=v.old;syncOld();$('f-ffrom').value=v.ffrom;$('f-fto').value=v.fto;lastAuto=curAuto();$('f-fhint').hidden=v.dtype!=='fixed'||role!=='main';renderSteps(v.steps||[],role!=='main');
+  $('f-title').value=v.title;$('f-sphere').value=v.sphere;setDtype(v.dtype);$('f-deadline').value=v.deadline;$('f-start').value=v.start;$('f-old').checked=v.old;syncOld();$('f-ffrom').value=v.ffrom;$('f-fto').value=v.fto;lastAuto=curAuto();setFocusMode(v.fon??!!v.ffrom);renderSteps(v.steps||[],role!=='main');
   $('f-err').hidden=true;$('f-done').hidden=!t;$('f-del').hidden=!t;$('f-del').textContent='Видалити';$('f-done').textContent=t&&t.status==='done'?'Повернути у відкриті':'Зроблено';
   const ro=role!=='main';['f-title','f-sphere','f-deadline','f-start','f-old','f-ffrom','f-fto'].forEach(i=>{$(i).disabled=ro||(i==='f-start'&&$('f-old').checked)});$('f-save').hidden=ro;if(ro){$('f-done').hidden=true;$('f-del').hidden=true}
   if(!dlgT.open)dlgT.showModal();if(!t&&!ro)$('f-title').focus();
 }
-const readForm=()=>({title:$('f-title').value,sphere:$('f-sphere').value,dtype:dlgT.dataset.dtype||'soft',deadline:$('f-deadline').value,start:$('f-start').value,old:$('f-old').checked,steps:readSteps(),ffrom:$('f-ffrom').value,fto:$('f-fto').value});
+const readForm=()=>({title:$('f-title').value,sphere:$('f-sphere').value,dtype:dlgT.dataset.dtype||'soft',deadline:$('f-deadline').value,start:$('f-start').value,old:$('f-old').checked,steps:readSteps(),ffrom:$('f-ffrom').value,fto:$('f-fto').value,fon:dlgT.dataset.focus==='on'});
 function err(s){$('f-err').textContent=s;$('f-err').hidden=false}
 $('task-form').addEventListener('submit',e=>{e.preventDefault();if(role!=='main')return;const v=readForm(),n=todayN();
   if(!v.title.trim())return err('Додай назву задачі.');
   if(!pd(v.deadline))return err('Вкажи дату дедлайну.');
   const st=v.old?'2026-01-01':(pd(v.start)?v.start:ds(n));
   if(pd(st)>pd(v.deadline))return err('Дата появи пізніша за дедлайн.');
-  if(!!v.ffrom!==!!v.fto)return err('Для періоду фокусу потрібні обидві дати або жодної.');
-  if(v.ffrom&&pd(v.fto)<pd(v.ffrom))return err('Кінець фокусу раніше за початок.');
+  if(v.fon&&(!pd(v.ffrom)||!pd(v.fto)))return err('Вкажи обидві дати фокусу або вибери «Без фокусу».');
+  if(v.fon&&pd(v.fto)<pd(v.ffrom))return err('Кінець фокусу раніше за початок.');
   const stp=v.steps.filter(x=>x.text||x.date);if(stp.some(x=>!x.text))return err('У кроку з датою немає тексту.');
   const t=editId?tasks.find(x=>x.id===editId):null;
-  const o={...(t||{id:uid0('t'),status:'open',doneAt:null,created:stamp()}),title:v.title.trim(),sphereId:v.sphere||null,dtype:v.dtype==='fixed'?'fixed':'soft',deadline:v.deadline,start:st,hyperOld:v.old,steps:stp.map(x=>({id:x.id||uid0('k'),text:x.text,date:pd(x.date)!=null?x.date:null,done:!!x.done})),focus:v.ffrom?[{from:v.ffrom,to:v.fto}]:[],updated:stamp()};
+  const o={...(t||{id:uid0('t'),status:'open',doneAt:null,created:stamp()}),title:v.title.trim(),sphereId:v.sphere||null,dtype:v.dtype==='fixed'?'fixed':'soft',deadline:v.deadline,start:st,hyperOld:v.old,steps:stp.map(x=>({id:x.id||uid0('k'),text:x.text,date:pd(x.date)!=null?x.date:null,done:!!x.done})),focus:v.fon?[{from:v.ffrom,to:v.fto}]:[],updated:stamp()};
   delete o.nextStep;delete o.planDate;
   delete snooze[o.id];saveSnooze();put('t',o);dlgT.close();draw()});
 ['f-title','f-deadline','f-start','f-ffrom','f-fto','f-steps'].forEach(i=>$(i).addEventListener('input',()=>{$('f-err').hidden=true}));
@@ -750,13 +757,13 @@ function demo(){const n=todayN();const has=tasks.some(t=>t.demo)||spheres.some(s
   const base=spheres.reduce((m,s)=>Math.max(m,s.order??0),0);const used=spheres.map(s=>s.color);const free=PAL.filter(p=>!used.includes(p)).concat(PAL);
   const S=['Робота','Навчання','Побут','Документи'].map((name,i)=>({id:uid0('s'),name,color:free[i],order:base+i+1,demo:true}));S.forEach(s=>put('s',s));
   const mk=(si,title,dtype,dl,st,old,steps,ff)=>normT({id:uid0('t'),title,sphereId:S[si].id,dtype,deadline:ds(n+dl),start:old?'2026-01-01':ds(n+st),hyperOld:old,steps:steps.map(([x,d,dn])=>({id:uid0('k'),text:x,date:d==null?null:ds(n+d),done:!!dn})),focus:ff?[{from:ds(n+ff[0]),to:ds(n+ff[1])}]:[],status:'open',doneAt:null,created:stamp(),updated:stamp(),demo:true},true);
-  [mk(0,'Аналітична записка про політики підтримки сімей','fixed',5,-20,false,[['Зібрати джерела',null,true],['Дописати розділ про Польщу',1],['Відправити на рецензію',4]],null),
+  [mk(0,'Аналітична записка про політики підтримки сімей','fixed',5,-20,false,[['Зібрати джерела',null,true],['Дописати розділ про Польщу',1],['Відправити на рецензію',4]],[-2,5]),
    mk(0,'Звіт за результатами опитування','soft',26,-40,false,[],null),
    mk(1,'Курс англійської','soft',120,0,true,[['Пройти один урок',null]],null),
    mk(1,'Прочитати книгу з методології','soft',45,-70,false,[['Прочитати перший розділ',12]],[8,20]),
    mk(2,'Полагодити кран на кухні','soft',-6,-35,false,[['Купити прокладку',null]],null),
    mk(2,'Розібрати балкон','soft',60,0,true,[],null),
-   mk(3,'Оновити закордонний паспорт','fixed',75,0,true,[['Сфотографуватися на документи',-2],['Записатися в ЦНАП онлайн',3]],null)
+   mk(3,'Оновити закордонний паспорт','fixed',75,0,true,[['Сфотографуватися на документи',-2],['Записатися в ЦНАП онлайн',3]],[68,75])
   ].forEach(t=>put('t',t));draw()}
 
 
@@ -780,6 +787,7 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');
     case'sphere-list':openList(v);break;
     case'close':{const d=el.closest('dialog');if(d)d.close();break}
     case'dtype':if(role==='main'){setDtype(v);refreshAuto()}break;
+    case'focus-mode':if(role==='main'){setFocusMode(v==='on');refreshAuto();$('f-err').hidden=true}break;
     case'step-add':{if(role!=='main')break;$('f-steps').insertAdjacentHTML('beforeend',stepRow({id:uid0('k'),text:'',date:null,done:false}));$('f-steps').lastElementChild.querySelector('.st-text').focus();break}
     case'step-del':{if(role!=='main')break;const r=el.closest('.st');if(r)r.remove();if(!$('f-steps').querySelector('.st'))renderSteps([],false);break}
     case'dc-stepdone':{const t=tasks.find(x=>x.id===$('d-body').dataset.tid);if(t){const sid=$('d-body').dataset.sid;put('t',{...t,steps:(t.steps||[]).map(x=>x.id===sid?{...x,done:true}:x),updated:stamp()});draw()}decideView();break}
