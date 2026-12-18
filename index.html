@@ -1,0 +1,860 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Незакриті петлі</title>
+<meta name="theme-color" content="#16191c">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#16191c);--soft:light-dark(#f2f4f6,#1f2327);--ink:light-dark(#111418,#eef0f2);--mute:light-dark(#5b636b,#9aa3ab);--line:light-dark(#e3e6e9,#2c3136);--none:light-dark(#8a9199,#7d858d);
+--s1:light-dark(#257de0,#338ced);--s2:light-dark(#f47230,#e76624);--s3:light-dark(#00b894,#00a888);--s4:light-dark(#f2a600,#d28e05);--s5:light-dark(#ee7fac,#e24d8b);--s6:light-dark(#008a17,#0aac23);--s7:light-dark(#6a4ce2,#9887ef);--s8:light-dark(#ec4647,#eb6263);--t1:#111418;--t2:#111418;--t3:#111418;--t4:#111418;--t5:#111418;--t6:light-dark(#fff,#111418);--t7:light-dark(#fff,#111418);--t8:#111418}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Inter,"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;overflow-x:clip}
+.wrap{max-width:1240px;margin:0 auto;padding:16px max(16px,4vw) 40px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.btn{min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:10px;background:var(--bg);font-size:15px;font-weight:500;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.btn:hover{background:var(--soft)}
+.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}.pri:hover{background:var(--ink);opacity:.88}
+.ghost{border-color:transparent;background:none}
+.mute{color:var(--mute)}
+[hidden]{display:none!important}
+.view .ed{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<style>
+.top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.top h1{font:600 clamp(26px,4vw,34px)/1.05 "Inter Tight",Inter,sans-serif;margin:0;letter-spacing:-.01em}
+.top div{display:flex;gap:8px;flex-wrap:wrap}
+.notice{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+.notice button{min-height:40px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--soft);font-size:14px;font-weight:500}
+.notice b{font-weight:600}
+</style>
+<header class="top">
+  <h1>Незакриті петлі</h1>
+  <div>
+    <button class="btn ed" id="spheres-btn" data-act="spheres">Сфери</button>
+    <button class="btn" id="set-btn" data-act="settings">Налаштування</button>
+    <button class="btn pri ed" id="add-btn" data-act="add">+ Задача</button>
+  </div>
+</header>
+<style>
+.sync{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;margin:0 0 14px;padding:12px 16px;border-radius:12px;background:light-dark(#fff4d6,#2b2414);border:1px solid light-dark(#efd28a,#4a3d1c)}
+.sync.calm{background:var(--soft);border-color:var(--line);flex-wrap:nowrap;padding:8px 8px 8px 14px}
+.sync.calm p{font-size:14px}
+.sync.calm .btn{min-height:40px;padding:0 12px}
+.sync p{margin:0;font-size:15px;max-width:72ch}
+.sync div{display:flex;gap:8px;flex-wrap:wrap}
+</style>
+<div class="sync" id="sync" hidden></div>
+<div class="notice" id="notice" hidden></div>
+
+<style>
+.layout{display:block}
+.ftog{margin-bottom:10px}
+.ftog.on{border-color:var(--ink)}
+.ftog small{font-size:13px;color:var(--mute)}
+@media(max-width:899px){#side{display:none}#side.open{display:flex}}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-bottom:10px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{min-height:42px;padding:0 13px;border:0;background:var(--bg);font-size:14px;font-weight:500;border-left:1px solid var(--line)}
+.seg button:first-child{border-left:0}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.nav{display:inline-flex;align-items:center;gap:4px}
+.nav .btn{padding:0 12px}
+.period{font-weight:600;font-size:17px;margin-left:4px}
+.side{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:12px}
+.sh{display:none}
+.chips{display:contents}
+.chip{min-height:40px;padding:0 12px 0 10px;border-radius:999px;border:1px solid var(--line);background:var(--bg);font-size:14px;display:inline-flex;align-items:center;gap:7px;text-align:left}
+.chip i{flex:none;width:10px;height:10px;border-radius:50%;background:var(--c)}
+.chip small{font-size:13px;color:var(--mute)}
+.chip .box{display:none}
+.chip.on{background:color-mix(in srgb,var(--c) 16%,var(--bg));border-color:var(--c);font-weight:500}
+.chip.reset{color:var(--mute)}
+.fbtn[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.fbtn small{font-size:13px;opacity:.75}
+@media(min-width:900px){
+.ftog{display:none!important}
+.layout{display:grid;grid-template-columns:230px minmax(0,1fr);gap:28px;align-items:start}
+.side{flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:2px;margin:0;padding-top:2px;position:sticky;top:12px}
+.sh{display:block;font-size:13px;font-weight:600;color:var(--mute);margin:16px 0 4px}.sh:first-child{margin-top:0}
+.chip{border:0;border-radius:8px;background:none;min-height:40px;padding:0 8px;font-weight:400}
+.chip.on{background:none;font-weight:400}
+.chip:hover{background:var(--soft)}
+.chip i{display:none}
+.chip .box{display:inline-grid;place-items:center;flex:none;width:20px;height:20px;border-radius:5px;border:1.5px solid var(--c);font-size:13px;line-height:1;color:#fff}
+.chip[aria-pressed=true] .box{background:var(--c)}
+.chip[aria-pressed=true] .box::after{content:"✓"}
+.chip .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.side .seg{display:flex}.side .seg button{flex:1;padding:0 4px;font-size:13px;white-space:nowrap}
+.side .fbtn{margin-top:8px;justify-content:center}
+}
+</style>
+<div class="layout">
+<button class="btn ftog" id="flt-btn" data-act="filters" aria-expanded="false" aria-controls="side">Фільтри <small id="flt-n"></small></button>
+<aside class="side" id="side" aria-label="Фільтри">
+  <p class="sh">Сфери</p>
+  <div class="chips" id="chips"></div>
+  <p class="sh">План</p>
+  <div class="seg" role="group" aria-label="План">
+    <button id="pl-all" data-act="plan" data-v="all">Усі</button>
+    <button id="pl-yes" data-act="plan" data-v="yes">З планом</button>
+    <button id="pl-no" data-act="plan" data-v="no">Без плану</button>
+  </div>
+  <button class="btn fbtn" id="old-btn" data-act="hide-old">Сховати гіперстарі <small id="old-n"></small></button>
+  <button class="btn fbtn" id="focus-btn" data-act="focus">Фокус <small id="focus-n"></small></button>
+</aside>
+<main>
+<div class="bar">
+  <div class="seg" role="group" aria-label="Масштаб">
+    <button id="sc-week" data-act="scale" data-v="week">Тиждень</button>
+    <button id="sc-month" data-act="scale" data-v="month">Місяць</button>
+    <button id="sc-year" data-act="scale" data-v="year">Рік</button>
+  </div>
+  <div class="nav">
+    <button class="btn" id="prev" data-act="shift" data-v="-1" aria-label="Назад">‹</button>
+    <button class="btn" id="today" data-act="today">Сьогодні</button>
+    <button class="btn" id="next" data-act="shift" data-v="1" aria-label="Вперед">›</button>
+    <span class="period" id="period"></span>
+  </div>
+</div>
+<style>
+.cal{position:relative;margin-top:6px;border-top:1px solid var(--line)}
+.bg{position:absolute;inset:0;pointer-events:none}
+.bg .we{position:absolute;top:0;bottom:0;background:var(--soft)}
+.bg .gl{position:absolute;top:0;bottom:0;width:1px;background:var(--line)}
+.bg .now{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:var(--ink);opacity:.85}
+.tk{position:relative;height:30px;font-size:13px;color:var(--mute)}
+.tk span{position:absolute;top:6px;white-space:nowrap;padding-left:4px}
+.tk span.c{text-align:center;padding-left:0}
+.tk span.td{color:var(--ink);font-weight:600}
+.rows{position:relative;padding:2px 0 14px}
+.gh{position:relative;display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--mute);padding:12px 0 2px}
+.gh i{width:10px;height:10px;border-radius:50%}
+.row{position:relative;display:block;width:100%;text-align:left;border:0;background:none;padding:6px 0 7px;border-radius:8px}
+.row:hover{background:color-mix(in srgb,var(--soft) 70%,transparent)}
+.lb{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;padding:0 4px 3px;font-size:14px}
+.lb b{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+.lb small{font-size:13px;color:var(--mute)}
+.lb em{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:7px;vertical-align:0}
+.sr .lb b{font-weight:600}
+.trk{position:relative;display:block;height:16px}
+.trk i,.trk span{position:absolute;display:block}
+.trk i,.ln i{font-style:normal}
+.trk .dot,.ln .dot{top:50%;width:8px;height:8px;margin:-4px 0 0 -4px;border-radius:50%;background:var(--ink);box-shadow:0 0 0 2px var(--bg);z-index:2}
+.trk .dot::after,.ln .dot::after{content:'';position:absolute;inset:-6px}
+.ln .dot.top{top:-1px}
+.steps{display:grid;gap:8px}
+.st{display:grid;grid-template-columns:auto minmax(0,1fr) 160px auto;gap:8px;align-items:center}
+.st .st-done{width:20px;height:20px;margin:0 2px}
+.st.done .st-text{text-decoration:line-through;color:var(--mute)}
+.st .st-del{min-height:44px;padding:0 12px}
+.addst{margin-top:8px}
+@media(max-width:560px){.st{grid-template-columns:auto minmax(0,1fr) auto}.st .st-done{grid-column:1;grid-row:1}.st .st-text{grid-column:2;grid-row:1}.st .st-del{grid-column:3;grid-row:1}.st .st-date{grid-column:2;grid-row:2}}
+.br{top:0;height:16px}
+.bs,.sg{top:5px;height:6px;border-radius:3px;background:color-mix(in srgb,var(--c) 50%,transparent)}
+.ol{background:none!important;border:1.5px solid var(--c)}
+.tl{top:7px;height:2px;background:repeating-linear-gradient(90deg,var(--c) 0 4px,transparent 4px 8px)}
+.fc{top:1px;height:14px;border-radius:4px;background:var(--c)}
+.fc.ol{border-width:2px}
+.cap{top:0;height:16px;width:3px;border-radius:1px;background:color-mix(in srgb,var(--c) 60%,var(--ink))}
+.sft{top:4px;height:8px;width:14px;border:1.5px dashed var(--c);background:var(--bg);border-radius:3px}
+.empty{position:relative;padding:36px 4px 24px;max-width:560px}
+.empty h2{font:600 24px/1.15 "Inter Tight",Inter,sans-serif;margin:0 0 8px}
+.empty p{margin:0 0 16px;color:var(--mute)}
+.empty div{display:flex;gap:8px;flex-wrap:wrap}
+</style>
+<section class="cal" id="cal" aria-label="Календар задач">
+  <div class="bg" id="bg"></div>
+  <div class="tk" id="ticks"></div>
+  <div class="rows" id="rows"><p class="mute" style="padding:24px 4px">Завантаження…</p></div>
+</section>
+<style>
+.wk{position:relative;border-top:1px solid var(--line);min-height:84px}
+.wk:first-child{border-top:0}
+.cells{position:absolute;inset:0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
+.cell{border-left:1px solid var(--line);padding:5px 4px;font-size:13px;color:var(--mute)}
+.cell:first-child{border-left:0}
+.cell.we{background:var(--soft)}
+.cell b{display:inline-block;min-width:26px;text-align:center;border-radius:999px;padding:1px 4px;font-weight:500}
+.cell.out b{opacity:.4;font-weight:400}
+.cell.td b{background:var(--ink);color:var(--bg)}
+.lanes{position:relative;padding:32px 0 8px;display:grid;gap:3px}
+.ln{position:relative;display:block;width:100%;height:20px;border:0;padding:0;background:none;border-radius:4px}
+.ln:hover{background:color-mix(in srgb,var(--line) 60%,transparent)}
+.ln i{position:absolute;display:block}
+.ln .sg{top:7px;height:6px}
+.ln .fc{top:1px;height:18px;border-radius:5px;overflow:hidden}
+.fc span{font-style:normal;display:block;padding:0 6px;font-size:13px;line-height:18px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--tc,#111418);text-align:left}
+.mg{position:relative;padding:0 0 10px}
+</style>
+<style>
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--mute);margin:6px 0 18px;padding-top:12px;border-top:1px solid var(--line)}
+.legend span{display:inline-flex;align-items:center;gap:7px}
+.legend.agg .w,.legend:not(.agg) .a{display:none}
+.legend i{display:inline-block;width:22px;height:6px;border-radius:3px;--c:var(--mute)}
+.foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
+.foot div{display:flex;flex-wrap:wrap;gap:8px}
+#st{font-size:13px;color:var(--mute)}
+#demo-note{font-size:13px;color:var(--mute);margin:0 0 10px}
+</style>
+<div class="legend" id="legend">
+  <span class="w"><i style="background:color-mix(in srgb,var(--mute) 50%,transparent)"></i>є план</span><span class="a"><i style="background:color-mix(in srgb,var(--mute) 50%,transparent)"></i>у сфері є відкриті петлі</span>
+  <span class="w"><i style="border:1.5px solid var(--mute)"></i>без плану</span>
+  <span><i style="height:12px;border-radius:4px;background:var(--mute)"></i>період фокусу</span>
+  <span class="w"><i style="background:color-mix(in srgb,var(--mute) 50%,transparent);border-right:3px solid var(--ink);border-radius:2px"></i>фіксований дедлайн</span>
+  <span class="w"><i style="border:1.5px dashed var(--mute);height:8px"></i>бажаний дедлайн</span>
+  <span class="w"><i style="height:2px;background:repeating-linear-gradient(90deg,var(--mute) 0 4px,transparent 4px 8px)"></i>після дедлайну</span>
+  <span><i style="width:8px;height:8px;border-radius:50%;background:var(--ink);box-shadow:0 0 0 2px var(--bg)"></i>крок із датою</span>
+</div>
+</main>
+</div>
+<p id="demo-note" hidden>Задачі з позначкою «приклад» — зразки для перегляду, їх можна видалити кнопкою нижче.</p>
+<footer class="foot">
+  <span id="st">Завантаження…</span>
+  <div>
+    <button class="btn" id="done-btn" data-act="done">Зроблені</button>
+    <button class="btn" id="csv-btn" data-act="csv">Експорт CSV</button>
+    <button class="btn ghost ed" id="demo-btn" data-act="demo" hidden>Заповнити прикладами</button>
+  </div>
+</footer>
+</div>
+
+<style>
+dialog{border:0;border-radius:16px;padding:0;width:min(560px,calc(100vw - 20px));max-height:calc(100dvh - 20px);background:var(--bg);color:var(--ink);box-shadow:0 20px 60px rgb(0 0 0/.25)}
+dialog::backdrop{background:rgb(0 0 0/.45)}
+.dh{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:16px 18px 6px}
+.dh h2{font:600 21px/1.2 "Inter Tight",Inter,sans-serif;margin:0}
+.db{padding:8px 18px 18px}
+.fl{display:block;font-size:13px;color:var(--mute);margin:12px 0 5px}
+.in{width:100%;min-height:44px;font-size:16px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.dl2{grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr))}
+.ck{display:flex;align-items:center;gap:10px;font-size:15px;margin-top:10px;min-height:40px}
+.ck input{width:20px;height:20px}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.err{color:light-dark(#b42318,#ff8a80);font-size:14px;margin:10px 0 0}
+.hint{font-size:13px;color:var(--mute);margin:4px 0 0}
+.li{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;padding:12px 2px;min-height:52px}
+.li:last-child{border-bottom:0}
+.li i{flex:none;width:10px;height:10px;border-radius:50%}
+.li span{flex:1}
+.li small{display:block;font-size:13px;color:var(--mute)}
+.spr{display:flex;align-items:center;gap:6px;padding:8px 0;border-bottom:1px solid var(--line)}
+.spr .sw{flex:none;width:34px;height:34px;border-radius:50%;border:2px solid var(--bg);outline:1px solid var(--line)}
+.spr .in{flex:1}
+.spr .btn{padding:0 10px}
+.pal{display:flex;flex-wrap:wrap;gap:8px;padding:8px 0 10px 40px}
+.pal button{width:32px;height:32px;border-radius:50%;border:2px solid var(--bg);outline:1px solid var(--line)}
+.pal button[aria-pressed=true]{outline:2px solid var(--ink)}
+.pal label{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--mute)}
+.pal input[type=color]{width:40px;height:32px;border:1px solid var(--line);border-radius:8px;background:none;padding:2px}
+.why{background:var(--soft);border-radius:10px;padding:10px 12px;font-size:14px;margin:4px 0 6px}
+</style>
+
+<dialog id="dlg-task" aria-labelledby="t-h">
+  <form id="task-form" method="dialog" novalidate>
+    <div class="dh"><h2 id="t-h">Нова задача</h2><button type="button" class="btn ghost" data-act="close" aria-label="Закрити">✕</button></div>
+    <div class="db">
+      <label class="fl" for="f-title">Назва</label>
+      <input class="in" id="f-title" autocomplete="off" placeholder="Оновити закордонний паспорт">
+      <label class="fl" for="f-sphere">Сфера</label>
+      <select class="in" id="f-sphere"></select>
+      <span class="fl">Дедлайн</span>
+      <div class="two dl2">
+        <div class="seg" role="group" aria-label="Тип дедлайну" style="display:flex">
+          <button type="button" id="f-soft" data-act="dtype" data-v="soft" style="flex:1">Бажаний</button>
+          <button type="button" id="f-fixed" data-act="dtype" data-v="fixed" style="flex:1">Фіксований</button>
+        </div>
+        <input class="in" type="date" id="f-deadline" aria-label="Дата дедлайну">
+      </div>
+      <label class="fl" for="f-start">Коли з'явилася</label>
+      <input class="in" type="date" id="f-start">
+      <label class="ck"><input type="checkbox" id="f-old"> Гіперстара: висить з минулих років, стрічка почнеться 01.01.2026</label>
+      <span class="fl">План: кроки</span>
+      <div id="f-steps" class="steps"></div>
+      <button type="button" class="btn ghost ed addst" id="f-step-add" data-act="step-add">+ Крок</button>
+      <p class="hint">Задача має план, поки є хоча б один невиконаний крок. Дата кроку необов'язкова: крок із датою видно крапкою на календарі.</p>
+      <span class="fl">Період фокусу</span>
+      <div class="two">
+        <input class="in" type="date" id="f-ffrom" aria-label="Фокус з">
+        <input class="in" type="date" id="f-fto" aria-label="Фокус по">
+      </div>
+      <p class="hint" id="f-fhint" hidden>Для фіксованого дедлайну фокус сам ставиться на 7 днів перед ним. Дати можна змінити.</p>
+      <p class="err" id="f-err" hidden></p>
+      <div class="acts">
+        <button type="submit" class="btn pri" id="f-save">Зберегти</button>
+        <button type="button" class="btn" id="f-done" data-act="mark-done">Зроблено</button>
+        <button type="button" class="btn" id="f-del" data-act="del-task">Видалити</button>
+        <button type="button" class="btn ghost" data-act="close">Скасувати</button>
+      </div>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="dlg-list" aria-labelledby="l-h">
+  <div class="dh"><h2 id="l-h"></h2><button type="button" class="btn ghost" data-act="close" aria-label="Закрити">✕</button></div>
+  <div class="db" id="l-body"></div>
+</dialog>
+
+<dialog id="dlg-spheres" aria-labelledby="s-h">
+  <div class="dh"><h2 id="s-h">Сфери</h2><button type="button" class="btn ghost" data-act="close" aria-label="Закрити">✕</button></div>
+  <div class="db">
+    <div id="s-body"></div>
+    <form id="s-add" class="spr" style="border:0;padding-top:14px">
+      <input class="in" id="s-new" placeholder="Нова сфера" autocomplete="off">
+      <button class="btn pri" type="submit">Додати</button>
+    </form>
+    <p class="hint">Задачі видаленої сфери переходять у «Без сфери». Перші вісім кольорів палітри добре розрізняються поруч; власний колір може бути схожим на сусідній.</p>
+  </div>
+</dialog>
+
+<dialog id="dlg-decide" aria-labelledby="d-h">
+  <div class="dh"><h2 id="d-h">Що далі?</h2><button type="button" class="btn ghost" data-act="close" aria-label="Закрити">✕</button></div>
+  <div class="db" id="d-body"></div>
+</dialog>
+
+<style>
+.roles{display:grid;gap:10px}
+.roles button{display:block;width:100%;text-align:left;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--bg);min-height:72px}
+.roles button:hover{background:var(--soft)}
+.roles b{display:block;font-size:17px;font-weight:600;margin-bottom:2px}
+.roles small{display:block;color:var(--mute);font-size:14px;line-height:1.45}
+.sg2{padding:14px 0;border-top:1px solid var(--line)}
+.sg2:first-child{border-top:0;padding-top:4px}
+.sg2>b{font-weight:600}
+.sg2 .acts{margin-top:10px}
+</style>
+<dialog id="dlg-role" aria-labelledby="r-h">
+  <div class="dh"><h2 id="r-h">Як використовуватимеш цей пристрій?</h2></div>
+  <div class="db">
+    <div class="roles">
+      <button type="button" data-act="role-main"><b>Головний комп'ютер</b><small>Тут ведеш задачі. Дані зберігаються в зашифрованому файлі в папці, яку вибереш.</small></button>
+      <button type="button" data-act="role-view"><b>Телефон для перегляду</b><small>Відкриваєш файл з комп'ютера і дивишся календар. Змінювати задачі тут не можна.</small></button>
+    </div>
+    <p class="hint">Вибір можна змінити в «Налаштуваннях».</p>
+  </div>
+</dialog>
+
+<dialog id="dlg-pass" aria-labelledby="p-h">
+  <form id="p-form" novalidate>
+    <div class="dh"><h2 id="p-h">Введи пароль</h2><button type="button" class="btn ghost" data-act="close" aria-label="Закрити">✕</button></div>
+    <div class="db">
+      <p class="hint" id="p-intro" style="margin:0 0 6px"></p>
+      <label class="fl" for="p-1">Пароль</label>
+      <input class="in" type="password" id="p-1" autocomplete="current-password">
+      <div id="p-two">
+        <label class="fl" for="p-2">Повтори пароль</label>
+        <input class="in" type="password" id="p-2" autocomplete="new-password">
+      </div>
+      <label class="ck"><input type="checkbox" id="p-rem" checked> Запам'ятати на цьому пристрої</label>
+      <p class="err" id="p-err" hidden></p>
+      <div class="acts"><button type="submit" class="btn pri" id="p-go">Готово</button><button type="button" class="btn ghost" data-act="close">Скасувати</button></div>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="dlg-set" aria-labelledby="g-h">
+  <div class="dh"><h2 id="g-h">Налаштування</h2><button type="button" class="btn ghost" data-act="close" aria-label="Закрити">✕</button></div>
+  <div class="db">
+    <div class="sg2"><b>Цей пристрій</b><p class="hint" id="set-role"></p><div class="acts"><button type="button" class="btn" data-act="role-change">Змінити</button></div></div>
+    <div id="set-main">
+      <div class="sg2"><b>Папка з даними</b><p class="hint" id="set-dir"></p><div class="acts"><button type="button" class="btn" id="set-dir-btn" data-act="pick-dir">Вибрати папку</button><button type="button" class="btn" id="set-pass-btn" data-act="change-pass">Змінити пароль</button><button type="button" class="btn ghost" data-act="forget-key">Забути пароль на цьому пристрої</button></div></div>
+      <div class="sg2"><b>Сповіщення</b><p class="hint" id="set-ntf"></p><div class="acts"><button type="button" class="btn" id="set-ntf-btn" data-act="notify">Увімкнути</button></div></div>
+      <div class="sg2"><b>Перенести задачі</b><p class="hint">З попереднього трекера в Claude: файл з кнопки «Експорт CSV» або petli.json з резервної копії.</p><div class="acts"><button type="button" class="btn" data-act="import">Імпортувати з файлу</button></div></div>
+    </div>
+    <div class="sg2"><b>Вивантажити дані</b><p class="hint">CSV відкривається в Excel, JSON — повна копія. Обидва файли не зашифровані.</p><div class="acts"><button type="button" class="btn" data-act="csv">Експорт CSV</button><button type="button" class="btn" data-act="json">Експорт JSON</button></div></div>
+    <div class="sg2" id="set-inst" hidden><b>Встановити як застосунок</b><p class="hint">Трекер відкриватиметься в окремому вікні, як звичайна програма.</p><div class="acts"><button type="button" class="btn" data-act="install">Встановити</button></div></div>
+  </div>
+</dialog>
+
+<dialog id="dlg-import" aria-labelledby="i-h">
+  <div class="dh"><h2 id="i-h">Імпорт</h2><button type="button" class="btn ghost" data-act="close" aria-label="Закрити">✕</button></div>
+  <div class="db">
+    <p id="i-text" style="margin:0"></p>
+    <p class="hint">«Додати» не дублює задачі з тією самою назвою й дедлайном.</p>
+    <div class="acts"><button type="button" class="btn pri" data-act="imp-add">Додати</button><button type="button" class="btn" id="i-replace" data-act="imp-replace">Замінити все</button><button type="button" class="btn ghost" data-act="close">Скасувати</button></div>
+  </div>
+</dialog>
+<input type="file" id="imp-file" accept=".csv,.json,.data,text/csv,application/json" hidden>
+<input type="file" id="view-file" hidden>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const MS=864e5;
+const pd=s=>{if(!s||!/^\d{4}-\d{2}-\d{2}$/.test(s))return null;const[y,m,d]=s.split('-').map(Number);return Math.round(Date.UTC(y,m-1,d)/MS)};
+const ymd=n=>{const t=new Date(n*MS);return[t.getUTCFullYear(),t.getUTCMonth(),t.getUTCDate(),(t.getUTCDay()+6)%7]};
+const ds=n=>{const[y,m,d]=ymd(n);return y+'-'+String(m+1).padStart(2,'0')+'-'+String(d).padStart(2,'0')};
+const dayOf=(y,m,d)=>Math.round(Date.UTC(y,m,d)/MS);
+const todayN=()=>{const t=new Date();return dayOf(t.getFullYear(),t.getMonth(),t.getDate())};
+const OLD=dayOf(2026,0,1);
+const MN=['Січень','Лютий','Березень','Квітень','Травень','Червень','Липень','Серпень','Вересень','Жовтень','Листопад','Грудень'];
+const MG=['січ','лют','бер','квіт','трав','черв','лип','серп','вер','жовт','лист','груд'];
+const WD=['пн','вт','ср','чт','пт','сб','нд'];
+const fmt=n=>{const[,m,d]=ymd(n);return d+' '+MG[m]};
+const fmtY=n=>{const[y,m,d]=ymd(n);return d+' '+MG[m]+' '+y};
+const uid0=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const PAL=['s1','s2','s3','s4','s5','s6','s7','s8'];
+const PALN=['синій','помаранчевий','бірюзовий','жовтий','рожевий','зелений','фіолетовий','червоний'];
+const DV=2;
+const autoF=o=>{const dl=pd(o.deadline);if(dl==null)return null;const s=o.hyperOld?OLD:(pd(o.start)??dl);return[ds(Math.min(dl,Math.max(dl-7,s))),ds(dl)]};
+function normT(t,mig){const o={...t};
+  if(!Array.isArray(o.steps)){const s=String(o.nextStep||'').trim();o.steps=s?[{id:uid0('k'),text:s,date:pd(o.planDate)!=null?o.planDate:null,done:false}]:[]}
+  else o.steps=o.steps.filter(x=>x&&typeof x==='object').map(x=>({id:typeof x.id==='string'&&x.id?x.id:uid0('k'),text:String(x.text??''),date:pd(x.date)!=null?x.date:null,done:!!x.done}));
+  delete o.nextStep;delete o.planDate;
+  if(!Array.isArray(o.focus))o.focus=[];
+  if(mig&&o.dtype==='fixed'&&o.status!=='done'&&!o.focus.length){const f=autoF(o);if(f)o.focus=[{from:f[0],to:f[1]}]}
+  return o}
+const openSteps=t=>(t.steps||[]).filter(s=>!s.done&&String(s.text||'').trim());
+const datedOpen=t=>openSteps(t).filter(s=>pd(s.date)!=null);
+const overdueStep=(t,n)=>datedOpen(t).filter(s=>pd(s.date)<n).sort((a,b)=>pd(a.date)-pd(b.date))[0]||null;
+function stepsLine(t){const os=openSteps(t);if(!os.length)return'';const tot=(t.steps||[]).filter(s=>String(s.text||'').trim()).length,dn=tot-os.length;const ord=os.slice().sort((a,b)=>(pd(a.date)??1e9)-(pd(b.date)??1e9));return'Кроки'+(dn?' ('+dn+' з '+tot+' виконано)':'')+': '+ord.slice(0,3).map(s=>s.text+(pd(s.date)!=null?' · '+fmt(pd(s.date)):'')).join('; ')+(ord.length>3?' …':'')}
+function dotsHTML(list,a,b,hi){const sp=b-a+1,by={};list.forEach(x=>{if(x.d<a||x.d>b)return;(by[x.d]=by[x.d]||[]).push(x.tip)});return Object.keys(by).map(k=>{const d=+k;return'<i class="dot'+(hi&&hi.some(([p,q])=>d>=p&&d<=q)?' top':'')+'" title="'+esc('Кроки на '+fmt(d)+':\n'+by[k].map(x=>'• '+x).join('\n'))+'" style="left:'+((d-a+.5)/sp*100)+'%"></i>'}).join('')}
+const stepDots=(items,withTitle)=>items.flatMap(t=>datedOpen(t).map(s=>({d:pd(s.date),tip:s.text+(withTitle?' — '+(t.title||'Без назви'):'')})));
+
+let tasks=[],spheres=[],loaded=false;
+const ui={scale:'month',sel:[],plan:'all',focus:false,hideOld:false};
+try{const o=JSON.parse(localStorage.getItem('loops.ui')||'{}');if(o&&typeof o==='object'){if(['week','month','year'].includes(o.scale))ui.scale=o.scale;if(Array.isArray(o.sel))ui.sel=o.sel.filter(x=>typeof x==='string');if(['all','yes','no'].includes(o.plan))ui.plan=o.plan;ui.focus=!!o.focus;ui.hideOld=!!o.hideOld}}catch(e){}
+let snooze={};try{snooze=JSON.parse(localStorage.getItem('loops.snooze')||'{}')||{}}catch(e){}
+let anchor=todayN();
+const saveUI=()=>{try{localStorage.setItem('loops.ui',JSON.stringify(ui))}catch(e){}};
+const status=s=>{$('st').textContent=s};
+
+const sph=id=>id?spheres.find(x=>x.id===id):null;
+const sortedS=()=>spheres.slice().sort((a,b)=>(a.order??0)-(b.order??0)||String(a.name).localeCompare(String(b.name)));
+const colorOf=id=>{const s=sph(id);if(!s)return'var(--none)';const c=String(s.color||'');if(/^s[1-8]$/.test(c))return'var(--'+c+')';if(/^#[0-9a-f]{6}$/i.test(c))return c;return'var(--none)'};
+const keyOf=t=>t.sphereId&&sph(t.sphereId)?t.sphereId:'none';
+const T=t=>{const s=t.hyperOld?OLD:(pd(t.start)??pd(t.deadline)??todayN());const dl=pd(t.deadline)??s;const f=Array.isArray(t.focus)?t.focus[0]:null;const a=f&&pd(f.from),b=f&&pd(f.to);return{s,dl,ff:a!=null&&b!=null?[Math.min(a,b),Math.max(a,b)]:null,plan:openSteps(t).length>0,fixed:t.dtype==='fixed'}};
+const openT=()=>tasks.filter(t=>t.status!=='done');
+const inFocus=(t,n)=>{const d=T(t);if(d.ff&&d.ff[0]<=n&&d.ff[1]>=n)return true;return d.dl<n};
+const reasonOf=(t,n)=>{const d=T(t);if(!d.fixed&&d.dl<n)return'soft';if(d.ff&&d.ff[1]<n&&!(d.fixed&&d.ff[1]>=d.dl))return'focus';if(overdueStep(t,n))return'step';return null};
+const queue=n=>openT().filter(t=>reasonOf(t,n)&&!((snooze[t.id]||0)>n)).sort((a,b)=>T(a).dl-T(b).dl);
+const visible=n=>openT().filter(t=>{if(ui.hideOld&&t.hyperOld)return false;if(ui.sel.length&&!ui.sel.includes(keyOf(t)))return false;const p=T(t).plan;if(ui.plan==='yes'&&!p)return false;if(ui.plan==='no'&&p)return false;if(ui.focus&&!inFocus(t,n))return false;return true});
+
+function groups(list){const out=[];sortedS().forEach(s=>{const it=list.filter(t=>t.sphereId===s.id);if(it.length)out.push({key:s.id,name:s.name||'Без назви',color:colorOf(s.id),items:it})});const no=list.filter(t=>keyOf(t)==='none');if(no.length)out.push({key:'none',name:'Без сфери',color:'var(--none)',items:no});out.forEach(g=>g.items.sort((x,y)=>T(x).dl-T(y).dl));return out}
+function merge(iv){const a=iv.slice().sort((x,y)=>x[0]-y[0]),o=[];for(const v of a){const l=o[o.length-1];if(l&&v[0]<=l[1]+1)l[1]=Math.max(l[1],v[1]);else o.push([v[0],v[1]])}return o}
+
+function range(){const[y,m,,w]=ymd(anchor);if(ui.scale==='week'){const a=anchor-w;return[a,a+6]}if(ui.scale==='month')return[dayOf(y,m,1),dayOf(y,m+1,1)-1];return[dayOf(y,0,1),dayOf(y+1,0,1)-1]}
+function shift(k){const[y,m,d]=ymd(anchor);if(ui.scale==='week')anchor+=7*k;else if(ui.scale==='month')anchor=dayOf(y,m+k,1);else anchor=dayOf(y+k,0,1);draw()}
+
+const mask=f=>';-webkit-mask-image:linear-gradient(90deg,rgba(0,0,0,.1),#000 '+f+'%);mask-image:linear-gradient(90deg,rgba(0,0,0,.1),#000 '+f+'%)';
+const textOn=key=>{const s=sph(key);const c=s?String(s.color||''):'';if(/^s[1-8]$/.test(c))return'var(--t'+c.slice(1)+')';if(/^#[0-9a-f]{6}$/i.test(c)){const v=[1,3,5].map(i=>parseInt(c.substr(i,2),16)/255).map(x=>x<=.03928?x/12.92:((x+.055)/1.055)**2.4);const L=.2126*v[0]+.7152*v[1]+.0722*v[2];return(1.05/(L+.05))>((L+.05)/.0566)?'#fff':'#111418'}return'#fff'};
+const focusTip=ts=>'У фокусі:\n'+ts.map(t=>{const f=T(t).ff;return(t.title||'Без назви')+' ('+fmt(f[0])+' – '+fmt(f[1])+')'}).join('\n');
+const focusIn=(items,vs,ve)=>items.filter(t=>{const f=T(t).ff;return f&&f[0]<=ve&&f[1]>=vs});
+function taskBar(t,a,b,n,color){const d=T(t);const end=Math.max(d.dl,n);const vs=Math.max(d.s,a),ve=Math.min(end,b);if(vs>ve)return'';const sp=b-a+1,len=ve-vs+1;const P=x=>(x-vs)/len*100;let s='';const be=Math.min(d.dl,ve);if(be>=vs)s+='<i class="bs'+(d.plan?'':' ol')+'" style="left:0;width:'+P(be+1)+'%"></i>';if(end>d.dl){const ts=Math.max(d.dl+1,vs);if(ts<=ve)s+='<i class="tl" style="left:'+P(ts)+'%;width:'+(P(ve+1)-P(ts))+'%"></i>'}if(d.ff){const fs=Math.max(d.ff[0],vs),fe=Math.min(d.ff[1],ve);if(fs<=fe)s+='<i class="fc'+(d.plan?'':' ol')+'" title="'+esc('Фокус: '+fmt(d.ff[0])+' – '+fmt(d.ff[1]))+'" style="left:'+P(fs)+'%;width:'+(P(fe+1)-P(fs))+'%"></i>'}if(d.dl>=vs&&d.dl<=ve)s+=d.fixed?'<i class="cap" style="left:calc('+P(d.dl+1)+'% - 3px)"></i>':'<i class="sft" style="left:calc('+P(d.dl+1)+'% - 14px)"></i>';let m='';if(t.hyperOld&&d.s>=a)m=mask(Math.min(100,7/len*100));return'<span class="br" style="left:'+((vs-a)/sp*100)+'%;width:'+(len/sp*100)+'%;--c:'+color+m+'">'+s+'</span>'+dotsHTML(stepDots([t],false),a,b)}
+function aggBar(items,a,b,n,color){const sp=b-a+1,X=x=>(x-a)/sp*100;const U=merge(items.map(t=>{const d=T(t);return[d.s,Math.max(d.dl,n)]}));const F=merge(items.map(t=>T(t).ff).filter(Boolean));const old=items.some(t=>t.hyperOld);let s='';U.forEach(([s0,e0])=>{const vs=Math.max(s0,a),ve=Math.min(e0,b);if(vs>ve)return;const m=old&&s0===OLD&&s0>=a?mask(Math.min(100,7/(ve-vs+1)*100)):'';s+='<i class="sg" style="left:'+X(vs)+'%;width:'+(X(ve+1)-X(vs))+'%;--c:'+color+m+'"></i>'});F.forEach(([s0,e0])=>{const vs=Math.max(s0,a),ve=Math.min(e0,b);if(vs>ve)return;s+='<i class="fc" title="'+esc(focusTip(focusIn(items,vs,ve)))+'" style="left:'+X(vs)+'%;width:'+(X(ve+1)-X(vs))+'%;--c:'+color+'"></i>'});return s+dotsHTML(stepDots(items,true),a,b)}
+function monthGrid(gs,n){const[y,m]=ymd(anchor);const first=dayOf(y,m,1),last=dayOf(y,m+1,1)-1;const g0=first-ymd(first)[3],g1=last+(6-ymd(last)[3]);
+  const lanes=gs.map(g=>({key:g.key,name:g.name,color:g.color,items:g.items,tc:g.key==='none'?'#fff':textOn(g.key),U:merge(g.items.map(t=>{const d=T(t);return[d.s,Math.max(d.dl,n)]})),F:merge(g.items.map(t=>T(t).ff).filter(Boolean)),D:stepDots(g.items,true),old:g.items.some(t=>t.hyperOld)})).filter(L=>L.U.some(([p,q])=>q>=g0&&p<=g1));
+  let h='<div class="mg">';
+  for(let w=g0;w<=g1;w+=7){const X=x=>(x-w)/7*100;h+='<div class="wk"><div class="cells">';
+    for(let i=0;i<7;i++){const x=w+i,[,mm,d,wd]=ymd(x);h+='<span class="cell'+(mm!==m?' out':'')+(wd>4?' we':'')+(x===n?' td':'')+'"><b>'+d+'</b></span>'}
+    h+='</div><div class="lanes">';
+    lanes.forEach(L=>{let s='';L.U.forEach(([p,q])=>{const vs=Math.max(p,w),ve=Math.min(q,w+6);if(vs>ve)return;const mk=L.old&&p===OLD&&p>=w?mask(Math.min(100,7/(ve-vs+1)*100)):'';s+='<i class="sg" style="left:'+X(vs)+'%;width:'+(X(ve+1)-X(vs))+'%;--c:'+L.color+mk+'"></i>'});
+      L.F.forEach(([p,q])=>{const vs=Math.max(p,w),ve=Math.min(q,w+6);if(vs>ve)return;const ts=focusIn(L.items,vs,ve);const lab=ts.length?(ts[0].title||'Без назви')+(ts.length>1?' +'+(ts.length-1):''):'';s+='<i class="fc" title="'+esc(focusTip(ts))+'" style="left:'+X(vs)+'%;width:'+(X(ve+1)-X(vs))+'%;--c:'+L.color+';--tc:'+L.tc+'"><span>'+esc(lab)+'</span></i>'});s+=dotsHTML(L.D,w,w+6,L.F);
+      h+='<button class="ln" data-act="sphere-list" data-v="'+esc(L.key)+'" aria-label="'+esc(L.name)+': список задач">'+s+'</button>'});
+    h+='</div></div>'}
+  return h+'</div>'}
+function meta(t,n){const d=T(t);let s=(d.fixed?'фіксований ':'бажано до ')+fmt(d.dl);if(d.dl<n)s+=' · минув';if(!d.plan)s+=' · без кроку';if(t.demo)s+=' · приклад';return s}
+
+function drawTop(n){
+  ['week','month','year'].forEach(k=>$('sc-'+k).setAttribute('aria-pressed',ui.scale===k));
+  ['all','yes','no'].forEach(k=>$('pl-'+k).setAttribute('aria-pressed',ui.plan===k));
+  $('focus-btn').setAttribute('aria-pressed',ui.focus);
+  const fc=openT().filter(t=>inFocus(t,n)&&!(ui.hideOld&&t.hyperOld)).length;$('focus-n').textContent=fc?String(fc):'';
+  const oc=openT().filter(t=>t.hyperOld).length;$('old-btn').setAttribute('aria-pressed',ui.hideOld);$('old-n').textContent=oc?String(oc):'';$('old-btn').hidden=!oc&&!ui.hideOld;
+  const[a,b]=range(),[y,m]=ymd(anchor);
+  $('period').textContent=ui.scale==='week'?fmt(a)+' – '+fmtY(b):ui.scale==='month'?MN[m]+' '+y:String(y);
+  ui.sel=ui.sel.filter(k=>k==='none'||sph(k));
+  const hasNone=openT().some(t=>keyOf(t)==='none');
+  const cnt=k=>openT().filter(t=>{if(keyOf(t)!==k)return false;if(ui.hideOld&&t.hyperOld)return false;const p=T(t).plan;if(ui.plan==='yes'&&!p)return false;if(ui.plan==='no'&&p)return false;if(ui.focus&&!inFocus(t,n))return false;return true}).length;
+  const chip=(k,name,color)=>{const vis=!ui.sel.length||ui.sel.includes(k);return'<button class="chip'+(ui.sel.includes(k)?' on':'')+'" data-act="chip" data-v="'+esc(k)+'" aria-pressed="'+vis+'" style="--c:'+color+'"><span class="box"></span><i></i><span class="nm">'+esc(name)+'</span><small>'+cnt(k)+'</small></button>'};
+  let c=sortedS().map(s=>chip(s.id,s.name||'Без назви',colorOf(s.id))).join('');
+  if(hasNone)c+=chip('none','Без сфери','var(--none)');
+  if(!sortedS().length&&!hasNone&&loaded)c+='<button class="chip reset" data-act="spheres">Додати сферу</button>';
+  if(ui.sel.length)c+='<button class="chip reset" data-act="chip-reset">Усі сфери</button>';
+  $('chips').innerHTML=c;
+  const fa=(ui.sel.length?1:0)+(ui.plan!=='all'?1:0)+(ui.focus?1:0)+(ui.hideOld?1:0);$('flt-n').textContent=fa?'· '+fa+' '+plural(fa,'активний','активні','активних'):'';$('flt-btn').classList.toggle('on',!!fa);
+  const fs=openT().filter(t=>t.dtype==='fixed'&&inFocus(t,n)).length,q=queue(n).length;
+  let h='';if(fs)h+='<button data-act="go-focus">Фіксовані дедлайни у фокусі: <b>'+fs+'</b></button>';if(q&&role==='main')h+='<button data-act="decide">Потребують рішення: <b>'+q+'</b></button>';
+  $('notice').innerHTML=h;$('notice').hidden=!h;
+  const dn=tasks.filter(t=>t.status==='done').length;$('done-btn').textContent=dn?'Зроблені ('+dn+')':'Зроблені';
+  const demo=tasks.some(t=>t.demo)||spheres.some(s=>s.demo);
+  $('demo-btn').hidden=!loaded||role!=='main'||(!demo&&tasks.length>0);$('demo-btn').textContent=demo?'Видалити приклади':'Заповнити прикладами';
+  $('demo-note').hidden=!demo||role!=='main';
+}
+
+function draw(){
+  const n=todayN();drawTop(n);$('legend').classList.toggle('agg',ui.scale!=='week');
+  const[a,b]=range(),sp=b-a+1,X=x=>(x-a)/sp*100;
+  let bg='',tk='';
+  if(ui.scale==='week'){for(let i=0;i<7;i++){const[,,d,w]=ymd(a+i);if(w>4)bg+='<i class="we" style="left:'+(i/7*100)+'%;width:'+(100/7)+'%"></i>';if(i)bg+='<i class="gl" style="left:'+(i/7*100)+'%"></i>';tk+='<span class="c'+(a+i===n?' td':'')+'" style="left:'+(i/7*100)+'%;width:'+(100/7)+'%">'+WD[w]+' '+d+'</span>'}}
+  else if(ui.scale==='month'){for(let i=0;i<7;i++)tk+='<span class="c" style="left:'+(i/7*100)+'%;width:'+(100/7)+'%">'+WD[i]+'</span>'}
+  else{const[y]=ymd(a);const stp=$('ticks').clientWidth/12<38?2:1;for(let i=0;i<12;i++){const x=dayOf(y,i,1);if(i)bg+='<i class="gl" style="left:'+X(x)+'%"></i>';if(i%stp===0)tk+='<span style="left:'+X(x)+'%">'+MG[i]+'</span>'}}
+  if(ui.scale!=='month'&&n>=a&&n<=b)bg+='<i class="now" style="left:'+(X(n)+50/sp)+'%" title="Сьогодні"></i>';
+  $('bg').innerHTML=bg;$('ticks').innerHTML=tk;
+  let h='';
+  if(!loaded)h='<p class="mute" style="padding:24px 4px;position:relative">Завантаження…</p>';
+  else if(role==='view'&&!tasks.length)h='<div class="empty"><h2>Тут поки порожньо</h2><p>Відкрий файл petli.data, який зберігає твій комп\'ютер, наприклад з Google Drive.</p><div><button class="btn pri" data-act="view-open">Відкрити файл</button></div></div>';
+  else if(!openT().length)h='<div class="empty"><h2>'+(tasks.length?'Усі петлі закриті':'Почни з однієї петлі')+'</h2><p>'+(tasks.length?'Відкритих задач немає. Зроблені лежать унизу сторінки.':'Додай першу задачу. Сфери з кольорами можна створити кнопкою «Сфери».')+'</p><div><button class="btn pri" data-act="add">+ Задача</button>'+(tasks.length?'':'<button class="btn" data-act="import">Перенести з попереднього трекера</button><button class="btn ghost" data-act="demo">Подивитися на прикладах</button>')+'</div></div>';
+  else{const list=visible(n),gs=groups(list);
+    if(!list.length)h='<div class="empty"><h2>Під ці фільтри нічого не підходить</h2><p>'+(ui.focus?'Зараз у фокусі нічого немає.':'Спробуй інші сфери або план.')+'</p><div><button class="btn" data-act="reset-filters">Скинути фільтри</button></div></div>';
+    else if(ui.scale==='week')gs.forEach(g=>{h+='<div class="gh"><i style="background:'+g.color+'"></i>'+esc(g.name)+' · '+g.items.length+'</div>';g.items.forEach(t=>{h+='<button class="row" data-act="edit" data-v="'+esc(t.id)+'"><span class="lb"><b>'+esc(t.title||'Без назви')+'</b><small>'+esc(meta(t,n))+'</small></span><span class="trk">'+taskBar(t,a,b,n,g.color)+'</span></button>'})});
+    else if(ui.scale==='month')h=monthGrid(gs,n);
+    else gs.forEach(g=>{h+='<button class="row sr" data-act="sphere-list" data-v="'+esc(g.key)+'"><span class="lb"><b><em style="background:'+g.color+'"></em>'+esc(g.name)+' · '+g.items.length+'</b></span><span class="trk">'+aggBar(g.items,a,b,n,g.color)+'</span></button>'});
+  }
+  $('rows').innerHTML=h;
+}
+
+
+const lsGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
+const lsSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+const stamp=()=>new Date().toISOString();
+const arr=x=>Array.isArray(x)?x.filter(o=>o&&typeof o==='object'&&typeof o.id==='string'):[];
+const ITER=600000,FILE='petli.data',SNAPDIR='Копії по днях';
+let role=lsGet('petli.role');
+let pickHint=false,dirH=null,cKey=null,cSalt=null,localSaved=null,fileSaved=null,lastWrite=null,writeTimer=null,writing=false,syncState='',syncErr='',installEvt=null;
+const hasFS=typeof window.showDirectoryPicker==='function';
+
+const idb=(()=>{let p=null;const open=()=>p||(p=new Promise((res,rej)=>{const r=indexedDB.open('petli',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}));
+  const tx=(m,fn)=>open().then(d=>new Promise((res,rej)=>{const t=d.transaction('kv',m);const rq=fn(t.objectStore('kv'));t.oncomplete=()=>res(rq?rq.result:undefined);t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error)}));
+  return{get:k=>tx('readonly',s=>s.get(k)),set:(k,v)=>tx('readwrite',s=>s.put(v,k)),del:k=>tx('readwrite',s=>s.delete(k))}})();
+
+const TE=new TextEncoder(),TD=new TextDecoder();
+const b64e=buf=>{const u=buf instanceof Uint8Array?buf:new Uint8Array(buf);let s='';for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(s)};
+const b64d=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function derive(pass,salt,iter){const base=await crypto.subtle.importKey('raw',TE.encode(pass),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:iter||ITER,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
+async function seal(obj){const iv=crypto.getRandomValues(new Uint8Array(12));const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},cKey,TE.encode(JSON.stringify(obj)));return JSON.stringify({app:'Незакриті петлі',format:1,cipher:'AES-GCM-256',kdf:'PBKDF2-SHA256',iter:ITER,salt:b64e(cSalt),iv:b64e(iv),data:b64e(ct)})}
+function parseBox(text){let f=null;try{f=JSON.parse(text)}catch(e){}if(!f||f.app!=='Незакриті петлі'||typeof f.salt!=='string'||typeof f.iv!=='string'||typeof f.data!=='string')throw new Error('notbox');return f}
+async function unseal(box,key){const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64d(box.iv)},key,b64d(box.data));return JSON.parse(TD.decode(pt))}
+
+const hm=d=>String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
+const whenISO=s=>{const d=new Date(s);if(isNaN(d))return'';const n=dayOf(d.getFullYear(),d.getMonth(),d.getDate());return fmtY(n)+', '+hm(d)};
+function applyData(o){const mig=!(o&&o.v>=DV);tasks=arr(o&&o.tasks).map(t=>normT(t,mig));spheres=arr(o&&o.spheres);localSaved=(o&&o.saved)||null}
+async function saveLocal(){try{await idb.set('data',{v:DV,saved:localSaved,spheres,tasks})}catch(e){status('Браузер не дозволив зберегти дані. Не закривай вкладку і спробуй ще раз.')}}
+function touch(){if(role!=='main')return;localSaved=stamp();saveLocal();scheduleWrite()}
+function put(k,o){if(role!=='main')return;const a=k==='t'?tasks:spheres;const i=a.findIndex(x=>x.id===o.id);if(i<0)a.push(o);else a[i]=o;touch()}
+function del(k,id){if(role!=='main')return;const a=k==='t'?tasks:spheres;const i=a.findIndex(x=>x.id===id);if(i>=0)a.splice(i,1);touch()}
+
+function setSync(s){syncState=s;drawSync()}
+function drawSync(){const b=$('sync');let h='';const nm=dirH?esc(dirH.name):'';
+  if(role==='main'){
+    if(syncState==='nofs')h=navigator.brave?'<p>Brave за замовчуванням не дає сайтам зберігати у файл, тому дані поки лише тут. Відкрий трекер у Chrome або Edge. Або в Brave відкрий адресу brave://flags, знайди за словами «file system», увімкни цей пункт і перезапусти браузер.</p>':'<p>Цей браузер не вміє зберігати у файл, тому дані поки лише тут. Відкрий трекер у Chrome або Edge.</p>';
+    else if(syncState==='nodir')h='<p>Дані поки лише в цьому браузері. Вибери папку, найкраще в Google Drive, і трекер зберігатиме туди зашифрований файл.</p>'+(pickHint?'<p class="hint">Папку не підключено. Якщо ти її вибрав, а бачиш це повідомлення: розгорни вікно браузера на весь екран і спробуй ще раз. Системні папки браузер вибрати не дає.</p>':'')+'<div><button class="btn pri" data-act="pick-dir">Вибрати папку</button></div>';
+    else if(syncState==='perm')h='<p>Дозволь трекеру знову зберігати в папку «'+nm+'».</p><div><button class="btn pri" data-act="grant">Дозволити</button></div>';
+    else if(syncState==='locked')h='<p>Файл у папці «'+nm+'» зашифрований. Введи пароль, щоб продовжити.</p><div><button class="btn pri" data-act="unlock">Ввести пароль</button></div>';
+    else if(syncState==='newpass')h='<p>Придумай пароль для файлу в папці «'+nm+'».</p><div><button class="btn pri" data-act="unlock">Придумати пароль</button></div>';
+    else if(syncState==='badfile')h='<p>У папці «'+nm+'» лежить файл '+FILE+', який не відкривається: він пошкоджений або не від цього трекера.</p><div><button class="btn" data-act="pick-dir">Вибрати іншу папку</button></div>';
+    else if(syncState==='err')h='<p>Не вдалося записати файл у папку «'+nm+'»'+(syncErr?' ('+esc(syncErr)+')':'')+'.</p><div><button class="btn pri" data-act="retry">Спробувати ще раз</button><button class="btn" data-act="pick-dir">Вибрати іншу папку</button></div>';
+  }else if(role==='view'){
+    if(syncState==='view-empty')h='<p>Це пристрій для перегляду. Відкрий файл '+FILE+', який зберігає твій комп\'ютер, наприклад з Google Drive.</p><div><button class="btn pri" data-act="view-open">Відкрити файл</button></div>';
+    else if(syncState==='view-locked')h='<p>Дані зашифровані. Введи пароль, щоб їх побачити.</p><div><button class="btn pri" data-act="view-unlock">Ввести пароль</button><button class="btn" data-act="view-open">Відкрити інший файл</button></div>';
+    else if(syncState==='view-ok')h='<p>Дані станом на <b>'+esc(whenISO(localSaved)||'невідомо')+'</b></p><div><button class="btn" data-act="view-open">Оновити</button></div>';
+  }
+  b.innerHTML=h;b.hidden=!h;b.classList.toggle('calm',syncState==='view-ok');
+  if(role==='main')status(syncState==='ok'?'Збережено в папці «'+(dirH?dirH.name:'')+'»'+(lastWrite?' о '+hm(lastWrite):'')+'. Файл зашифровано.':syncState==='nofs'||syncState==='nodir'?'Дані лише в цьому браузері.':'Зміни зберігаються в цьому браузері, у файл — після підключення папки.');
+  else if(role==='view')status('Режим перегляду: змінювати задачі можна лише на головному комп\'ютері.')}
+
+async function readBox(){const fh=await dirH.getFileHandle(FILE);const text=await (await fh.getFile()).text();return parseBox(text)}
+async function connect(){
+  if(!dirH)return setSync('nodir');
+  let box=null;
+  try{box=await readBox()}catch(e){if(e&&e.message==='notbox')return setSync('badfile');if(!(e&&e.name==='NotFoundError')){syncErr=e&&e.name||'';if(e&&e.name==='NotAllowedError')return setSync('perm');return setSync('err')}}
+  if(box){
+    if(!cKey||!cSalt||b64e(cSalt)!==box.salt)return setSync('locked');
+    let data;try{data=await unseal(box,cKey)}catch(e){cKey=null;cSalt=null;idb.del('key').catch(()=>{});return setSync('locked')}
+    fileSaved=data.saved||null;
+    if(!localSaved||(fileSaved&&fileSaved>localSaved)){applyData(data);await saveLocal();draw()}
+    setSync('ok');if(localSaved&&(!fileSaved||localSaved>fileSaved))scheduleWrite(200);
+  }else{
+    if(!cKey||!cSalt)return setSync('newpass');
+    setSync('ok');scheduleWrite(200)}
+}
+function scheduleWrite(ms){if(role!=='main')return;clearTimeout(writeTimer);writeTimer=setTimeout(writeFile,ms??1500)}
+async function writeFile(){if(role!=='main'||syncState!=='ok'||!dirH||!cKey)return;if(writing){scheduleWrite(800);return}writing=true;
+  try{if(!localSaved)localSaved=stamp();const text=await seal({v:DV,saved:localSaved,spheres,tasks});
+    const fh=await dirH.getFileHandle(FILE,{create:true});const w=await fh.createWritable();await w.write(text);await w.close();
+    const sd=await dirH.getDirectoryHandle(SNAPDIR,{create:true});const sh=await sd.getFileHandle('petli-'+ds(todayN())+'.data',{create:true});const w2=await sh.createWritable();await w2.write(text);await w2.close();
+    fileSaved=localSaved;lastWrite=new Date();syncErr='';setSync('ok')}
+  catch(e){syncErr=e&&e.name||'';setSync(e&&e.name==='NotAllowedError'?'perm':'err')}
+  writing=false}
+
+function askPass(mode,msg){const d=$('dlg-pass');return new Promise(res=>{
+  $('p-h').textContent=mode==='new'?'Придумай пароль':'Введи пароль';
+  $('p-intro').textContent=mode==='new'?'Ним шифрується файл з даними. Запиши його в надійному місці: якщо забудеш, відкрити файл буде неможливо, і я не зможу допомогти його відновити.':'Пароль, яким зашифровано файл '+FILE+'.';
+  $('p-two').hidden=mode!=='new';$('p-1').value='';$('p-2').value='';$('p-rem').checked=true;$('p-err').hidden=!msg;$('p-err').textContent=msg||'';
+  let done=false;const fin=v=>{if(done)return;done=true;$('p-form').onsubmit=null;d.onclose=null;if(d.open)d.close();res(v)};
+  $('p-form').onsubmit=e=>{e.preventDefault();const a=$('p-1').value,b=$('p-2').value;
+    if(mode==='new'){if(a.length<8){$('p-err').textContent='Пароль має бути щонайменше з 8 символів.';$('p-err').hidden=false;return}if(a!==b){$('p-err').textContent='Паролі не збігаються.';$('p-err').hidden=false;return}}
+    else if(!a){$('p-err').textContent='Введи пароль.';$('p-err').hidden=false;return}
+    fin({pass:a,remember:$('p-rem').checked})};
+  d.onclose=()=>fin(null);if(!d.open)d.showModal();$('p-1').focus()})}
+async function unlockMain(){
+  if(syncState==='newpass'){const r=await askPass('new');if(!r)return;cSalt=crypto.getRandomValues(new Uint8Array(16));cKey=await derive(r.pass,cSalt);if(r.remember)await idb.set('key',{key:cKey,salt:b64e(cSalt)}).catch(()=>{});else await idb.del('key').catch(()=>{});return connect()}
+  let box;try{box=await readBox()}catch(e){return connect()}
+  let msg='';for(;;){const r=await askPass('enter',msg);if(!r)return;status('Перевіряю пароль…');const key=await derive(r.pass,b64d(box.salt),box.iter);
+    try{await unseal(box,key);cKey=key;cSalt=b64d(box.salt);if(r.remember)await idb.set('key',{key,salt:box.salt}).catch(()=>{});else await idb.del('key').catch(()=>{});break}catch(e){msg='Пароль не підходить. Спробуй ще раз.'}}
+  return connect()}
+async function afterConnect(){await connect();if(syncState==='locked'||syncState==='newpass')await unlockMain()}
+async function pickDir(){if(!hasFS)return;try{const h=await window.showDirectoryPicker({id:'petli',mode:'readwrite'});dirH=h;await idb.set('dir',h).catch(()=>{});
+    if(cSalt){let same=false;try{const b=await readBox();same=b.salt===b64e(cSalt)}catch(e){same=true}if(!same){cKey=null;cSalt=null}}
+    await afterConnect()}catch(e){if(e&&e.name!=='AbortError'){syncErr=e.name;setSync('err')}else if(!dirH){pickHint=true;drawSync()}}}
+async function grant(){if(!dirH)return pickDir();try{const p=await dirH.requestPermission({mode:'readwrite'});if(p==='granted')await afterConnect();else setSync('perm')}catch(e){setSync('perm')}}
+async function changePass(){if(role!=='main'||syncState!=='ok')return;const r=await askPass('new');if(!r)return;cSalt=crypto.getRandomValues(new Uint8Array(16));cKey=await derive(r.pass,cSalt);if(r.remember)await idb.set('key',{key:cKey,salt:b64e(cSalt)}).catch(()=>{});else await idb.del('key').catch(()=>{});await writeFile();status('Пароль змінено. Файл перешифровано.');drawSettings()}
+
+async function viewOpenText(text){let box;try{box=parseBox(text)}catch(e){status('Це не файл трекера. Вибери файл '+FILE+'.');return}
+  let key=cKey&&cSalt&&b64e(cSalt)===box.salt?cKey:null,data=null;
+  if(key){try{data=await unseal(box,key)}catch(e){key=null}}
+  let msg='',rem=true;while(!data){const r=await askPass('enter',msg);if(!r){if(!localSaved)setSync('view-locked');return}status('Перевіряю пароль…');key=await derive(r.pass,b64d(box.salt),box.iter);rem=r.remember;try{data=await unseal(box,key)}catch(e){msg='Пароль не підходить. Спробуй ще раз.'}}
+  cKey=key;cSalt=b64d(box.salt);if(rem)await idb.set('key',{key,salt:box.salt}).catch(()=>{});
+  await idb.set('snap',text).catch(()=>{});applyData(data);setSync('view-ok');draw()}
+
+function parseCSV(text){text=String(text).replace(/^\ufeff/,'');const first=text.split('\n')[0]||'';const sep=first.split(';').length>=first.split(',').length?';':',';const rows=[];let row=[],f='',q=false;
+  for(let i=0;i<text.length;i++){const c=text[i];if(q){if(c==='"'){if(text[i+1]==='"'){f+='"';i++}else q=false}else f+=c}else if(c==='"')q=true;else if(c===sep){row.push(f);f=''}else if(c==='\n'){row.push(f);rows.push(row);row=[];f=''}else if(c!=='\r')f+=c}
+  if(f!==''||row.length){row.push(f);rows.push(row)}return rows.filter(r=>r.some(x=>String(x).trim()!==''))}
+const parseSteps=str=>String(str||'').split('|').map(x=>x.trim()).filter(Boolean).map(x=>{let done=false;const m0=x.match(/^(✓|\[x\])\s*/i);if(m0){done=true;x=x.slice(m0[0].length)}let date=null;const m=x.match(/\s*@\s*(\d{4}-\d{2}-\d{2}|\d{1,2}[.\/]\d{1,2}[.\/]\d{4})\s*$/);if(m){date=normDate(m[1])||null;x=x.slice(0,m.index).trim()}return{id:uid0('k'),text:x,date,done}}).filter(s=>s.text);
+const normDate=s=>{s=String(s||'').trim();if(/^\d{4}-\d{2}-\d{2}$/.test(s))return s;const m=s.match(/^(\d{1,2})[.\/](\d{1,2})[.\/](\d{4})$/);if(m)return m[3]+'-'+m[2].padStart(2,'0')+'-'+m[1].padStart(2,'0');return''};
+function fromCSV(text){const rows=parseCSV(text);if(rows.length<2)return null;const H=rows[0].map(h=>h.trim().toLowerCase());const ix=n=>H.indexOf(n);
+  const c={t:ix('назва'),s:ix('сфера'),ty:ix('тип дедлайну'),d:ix('дедлайн'),st:ix('початок'),o:ix('гіперстара'),n:ix('наступний крок'),k:ix('кроки'),f1:ix('фокус з'),f2:ix('фокус по'),ss:ix('статус'),dn:ix('зроблено')};if(c.t<0||c.d<0)return null;
+  const S=[],Tk=[];const g=(r,i)=>i<0?'':String(r[i]??'').trim();
+  rows.slice(1).forEach(r=>{const title=g(r,c.t);const dl=normDate(g(r,c.d));if(!title||!dl)return;const sn=g(r,c.s);let sid=null;
+    if(sn&&sn.toLowerCase()!=='без сфери'){let s=S.find(x=>x.name.toLowerCase()===sn.toLowerCase());if(!s){s={id:uid0('s'),name:sn,color:PAL[S.length%8],order:S.length+1};S.push(s)}sid=s.id}
+    const old=/^так|^yes|^true|^1$/i.test(g(r,c.o));const f1=normDate(g(r,c.f1)),f2=normDate(g(r,c.f2));const done=/зроблено|done/i.test(g(r,c.ss));
+    Tk.push(normT({id:uid0('t'),title,sphereId:sid,dtype:/фікс|fixed/i.test(g(r,c.ty))?'fixed':'soft',deadline:dl,start:old?'2026-01-01':(normDate(g(r,c.st))||dl),hyperOld:old,steps:c.k>=0?parseSteps(g(r,c.k)):(g(r,c.n)?[{id:uid0('k'),text:g(r,c.n),date:null,done:false}]:[]),focus:f1&&f2?[{from:f1,to:f2}]:[],status:done?'done':'open',doneAt:done?(normDate(g(r,c.dn))||null):null,created:stamp(),updated:stamp()},true))});
+  return{spheres:S,tasks:Tk}}
+let pendingImport=null;
+async function importFile(file){const text=await file.text();let data=null;
+  if(/\.csv$/i.test(file.name)||/;/.test(text.split('\n')[0]||'')&&!/^\s*\{/.test(text))data=fromCSV(text);
+  else{let o=null;try{o=JSON.parse(text)}catch(e){}
+    if(o&&o.app==='Незакриті петлі'&&o.cipher){let msg='';for(;;){const r=await askPass('enter',msg);if(!r)return;const key=await derive(r.pass,b64d(o.salt),o.iter);try{data=await unseal(o,key);break}catch(e){msg='Пароль не підходить.'}}}
+    else if(o&&(Array.isArray(o.tasks)||Array.isArray(o.spheres)))data=o;if(data)data={tasks:arr(data.tasks).map(t=>normT(t,!(data.v>=DV))),spheres:arr(data.spheres)}}
+  if(!data||(!data.tasks.length&&!data.spheres.length)){status('У файлі не знайшлося задач трекера. Підійде CSV з «Експорт CSV» або файл petli.json.');return}
+  pendingImport=data;$('i-text').textContent='У файлі '+data.tasks.length+' '+plural(data.tasks.length,'задача','задачі','задач')+' і '+data.spheres.length+' '+plural(data.spheres.length,'сфера','сфери','сфер')+'.'+(tasks.length?' Зараз у трекері '+tasks.length+' '+plural(tasks.length,'задача','задачі','задач')+'.':'');
+  $('i-replace').hidden=!tasks.length;$('i-replace').textContent='Замінити все';$('dlg-import').showModal()}
+const plural=(n,a,b,c)=>{const m10=n%10,m100=n%100;return m10===1&&m100!==11?a:m10>=2&&m10<=4&&(m100<12||m100>14)?b:c};
+function applyImport(replace){const d=pendingImport;pendingImport=null;if(!d)return;
+  if(replace){tasks=[];spheres=[]}
+  const map={};d.spheres.forEach(s=>{const ex=spheres.find(x=>x.id===s.id)||spheres.find(x=>String(x.name).toLowerCase()===String(s.name).toLowerCase());if(ex){map[s.id]=ex.id}else{const used=spheres.map(x=>x.color);const c=/^s[1-8]$|^#[0-9a-f]{6}$/i.test(s.color||'')&&!used.includes(s.color)?s.color:(PAL.find(p=>!used.includes(p))||s.color||'s1');const ord=spheres.reduce((m,x)=>Math.max(m,x.order??0),0)+1;const ns={...s,color:c,order:ord};spheres.push(ns);map[s.id]=ns.id}});
+  let added=0;d.tasks.forEach(t=>{if(tasks.some(x=>x.id===t.id||(x.title===t.title&&x.deadline===t.deadline)))return;tasks.push({...t,sphereId:t.sphereId?(map[t.sphereId]||null):null});added++});
+  touch();draw();status('Імпортовано задач: '+added+'.')}
+function download(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)}
+
+const canNotify=()=>'Notification' in window;
+function checkNotify(){if(role!=='main'||!loaded||!canNotify()||Notification.permission!=='granted'||lsGet('petli.notify')!=='1')return;const n=todayN();let sent={};try{sent=JSON.parse(lsGet('petli.notified')||'{}')||{}}catch(e){}
+  const msgs=[];openT().forEach(t=>{const d=T(t);if(!d.fixed)return;const kind=d.dl===n?'today':d.dl===n+1?'tomorrow':d.dl>n+1&&d.dl<=n+7?'week':null;if(!kind)return;const k=t.id+':'+kind+':'+t.deadline;if(sent[k])return;sent[k]=n;msgs.push((kind==='today'?'Сьогодні дедлайн: ':kind==='tomorrow'?'Завтра дедлайн: ':'Дедлайн '+fmt(d.dl)+': ')+(t.title||'задача'))});
+  openT().forEach(t=>datedOpen(t).forEach(s=>{if(pd(s.date)!==n)return;const k=t.id+':step:'+s.id+':'+s.date;if(sent[k])return;sent[k]=n;msgs.push('Сьогодні крок: '+s.text+' ('+(t.title||'задача')+')')}));
+  const q=queue(n).length;if(q&&!sent['q:'+n]){sent['q:'+n]=n;msgs.push('Чекають рішення: '+q)}
+  if(!msgs.length)return;for(const k in sent)if(sent[k]<n-60)delete sent[k];lsSet('petli.notified',JSON.stringify(sent));
+  try{new Notification('Незакриті петлі',{body:msgs.join('\n').slice(0,300),icon:'icon-192.png'})}catch(e){}}
+async function notifyOn(){if(!canNotify())return;let p=Notification.permission;if(p==='default')p=await Notification.requestPermission();if(p==='granted'){lsSet('petli.notify','1');try{new Notification('Незакриті петлі',{body:'Сповіщення увімкнено. Нагадаю про фіксовані дедлайни за тиждень, напередодні і в сам день, а також про кроки в їхній день, поки трекер відкритий.',icon:'icon-192.png'})}catch(e){}checkNotify()}drawSettings()}
+
+function drawSettings(){const v=role==='view',m=role==='main';
+  $('set-role').textContent=v?'Перегляд: тут лише дивишся задачі, змінюєш їх на головному комп\'ютері.':'Головний пристрій: тут ведеш задачі.';
+  $('set-main').hidden=!m;
+  if(m){$('set-dir').textContent=!hasFS?'Цей браузер не вміє зберігати у файл. Відкрий трекер у Chrome або Edge.':dirH?'Папка: «'+dirH.name+'». Файл '+FILE+' і копії по днях у підпапці «'+SNAPDIR+'».':'Папку ще не вибрано.';
+    $('set-dir-btn').hidden=!hasFS;$('set-dir-btn').textContent=dirH?'Вибрати іншу папку':'Вибрати папку';$('set-pass-btn').hidden=syncState!=='ok';
+    const np=canNotify()?Notification.permission:'none';const on=np==='granted'&&lsGet('petli.notify')==='1';
+    $('set-ntf').textContent=np==='none'?'Цей браузер не показує сповіщень.':np==='denied'?'Сповіщення заборонено в налаштуваннях браузера для цього сайту.':on?'Увімкнено. Нагадую про фіксовані дедлайни за тиждень, напередодні і в сам день, про кроки в їхній день, а також раз на день про задачі, що чекають рішення. Працює, поки трекер відкритий.':'Вимкнено.';
+    $('set-ntf-btn').hidden=np==='none'||np==='denied';$('set-ntf-btn').textContent=on?'Вимкнути':'Увімкнути'}
+  $('set-inst').hidden=!installEvt}
+function chooseRole(r){role=r;lsSet('petli.role',r);document.body.classList.toggle('view',r==='view');const d=$('dlg-role');if(d.open)d.close();boot()}
+
+let editId=null;
+const dlgT=$('dlg-task');
+function setDtype(v){$('f-soft').setAttribute('aria-pressed',v!=='fixed');$('f-fixed').setAttribute('aria-pressed',v==='fixed');dlgT.dataset.dtype=v}
+function syncOld(){const o=$('f-old').checked;$('f-start').disabled=o;if(o)$('f-start').value='2026-01-01'}
+let lastAuto=null;
+const curAuto=()=>(dlgT.dataset.dtype||'soft')!=='fixed'?null:autoF({deadline:$('f-deadline').value,start:$('f-start').value,hyperOld:$('f-old').checked});
+function refreshAuto(){if(role!=='main')return;const f=$('f-ffrom').value,t2=$('f-fto').value;const was=(!f&&!t2)||(lastAuto&&f===lastAuto[0]&&t2===lastAuto[1]);const na=curAuto();if(was){$('f-ffrom').value=na?na[0]:'';$('f-fto').value=na?na[1]:''}lastAuto=na;$('f-fhint').hidden=(dlgT.dataset.dtype||'soft')!=='fixed'}
+function stepRow(s){return'<div class="st'+(s.done?' done':'')+'" data-sid="'+esc(s.id)+'"><input type="checkbox" class="st-done" aria-label="Крок виконано"'+(s.done?' checked':'')+'><input class="in st-text" autocomplete="off" placeholder="Наступний конкретний крок" value="'+esc(s.text||'')+'" aria-label="Крок"><input class="in st-date" type="date" value="'+esc(s.date||'')+'" aria-label="Дата кроку"><button type="button" class="btn ghost ed st-del" data-act="step-del" aria-label="Видалити крок">✕</button></div>'}
+function renderSteps(list,ro){if(ro&&!list.length){$('f-steps').innerHTML='<p class="hint" style="margin:0">Кроків ще немає.</p>';return}const l=list.length?list:[{id:uid0('k'),text:'',date:null,done:false}];$('f-steps').innerHTML=l.map(stepRow).join('');$('f-steps').querySelectorAll('input').forEach(i=>{i.disabled=!!ro;if(ro&&i.classList.contains('st-date')&&!i.value)i.hidden=true})}
+const readSteps=()=>[...$('f-steps').querySelectorAll('.st')].map(r=>({id:r.dataset.sid,text:r.querySelector('.st-text').value.trim(),date:r.querySelector('.st-date').value||null,done:r.querySelector('.st-done').checked}));
+function openEditor(id,draft){
+  editId=id;const n=todayN();const t=id?tasks.find(x=>x.id===id):null;if(id&&!t)return;
+  $('t-h').textContent=t?'Задача':'Нова задача';
+  $('f-sphere').innerHTML='<option value="">Без сфери</option>'+sortedS().map(s=>'<option value="'+esc(s.id)+'">'+esc(s.name||'Без назви')+'</option>').join('');
+  const v=draft||(t?{title:t.title||'',sphere:sph(t.sphereId)?t.sphereId:'',dtype:t.dtype==='fixed'?'fixed':'soft',deadline:t.deadline||'',start:t.hyperOld?'2026-01-01':(t.start||''),old:!!t.hyperOld,steps:(t.steps||[]).map(x=>({...x})),ffrom:(t.focus&&t.focus[0]&&t.focus[0].from)||'',fto:(t.focus&&t.focus[0]&&t.focus[0].to)||''}:{title:'',sphere:ui.sel.length===1&&ui.sel[0]!=='none'?ui.sel[0]:'',dtype:'soft',deadline:ds(n+30),start:ds(n),old:false,steps:[],ffrom:'',fto:''});
+  $('f-title').value=v.title;$('f-sphere').value=v.sphere;setDtype(v.dtype);$('f-deadline').value=v.deadline;$('f-start').value=v.start;$('f-old').checked=v.old;syncOld();$('f-ffrom').value=v.ffrom;$('f-fto').value=v.fto;lastAuto=curAuto();$('f-fhint').hidden=v.dtype!=='fixed'||role!=='main';renderSteps(v.steps||[],role!=='main');
+  $('f-err').hidden=true;$('f-done').hidden=!t;$('f-del').hidden=!t;$('f-del').textContent='Видалити';$('f-done').textContent=t&&t.status==='done'?'Повернути у відкриті':'Зроблено';
+  const ro=role!=='main';['f-title','f-sphere','f-deadline','f-start','f-old','f-ffrom','f-fto'].forEach(i=>{$(i).disabled=ro||(i==='f-start'&&$('f-old').checked)});$('f-save').hidden=ro;if(ro){$('f-done').hidden=true;$('f-del').hidden=true}
+  if(!dlgT.open)dlgT.showModal();if(!t&&!ro)$('f-title').focus();
+}
+const readForm=()=>({title:$('f-title').value,sphere:$('f-sphere').value,dtype:dlgT.dataset.dtype||'soft',deadline:$('f-deadline').value,start:$('f-start').value,old:$('f-old').checked,steps:readSteps(),ffrom:$('f-ffrom').value,fto:$('f-fto').value});
+function err(s){$('f-err').textContent=s;$('f-err').hidden=false}
+$('task-form').addEventListener('submit',e=>{e.preventDefault();if(role!=='main')return;const v=readForm(),n=todayN();
+  if(!v.title.trim())return err('Додай назву задачі.');
+  if(!pd(v.deadline))return err('Вкажи дату дедлайну.');
+  const st=v.old?'2026-01-01':(pd(v.start)?v.start:ds(n));
+  if(pd(st)>pd(v.deadline))return err('Дата появи пізніша за дедлайн.');
+  if(!!v.ffrom!==!!v.fto)return err('Для періоду фокусу потрібні обидві дати або жодної.');
+  if(v.ffrom&&pd(v.fto)<pd(v.ffrom))return err('Кінець фокусу раніше за початок.');
+  const stp=v.steps.filter(x=>x.text||x.date);if(stp.some(x=>!x.text))return err('У кроку з датою немає тексту.');
+  const t=editId?tasks.find(x=>x.id===editId):null;
+  const o={...(t||{id:uid0('t'),status:'open',doneAt:null,created:stamp()}),title:v.title.trim(),sphereId:v.sphere||null,dtype:v.dtype==='fixed'?'fixed':'soft',deadline:v.deadline,start:st,hyperOld:v.old,steps:stp.map(x=>({id:x.id||uid0('k'),text:x.text,date:pd(x.date)!=null?x.date:null,done:!!x.done})),focus:v.ffrom?[{from:v.ffrom,to:v.fto}]:[],updated:stamp()};
+  delete o.nextStep;delete o.planDate;
+  delete snooze[o.id];saveSnooze();put('t',o);dlgT.close();draw()});
+['f-title','f-deadline','f-start','f-ffrom','f-fto','f-steps'].forEach(i=>$(i).addEventListener('input',()=>{$('f-err').hidden=true}));
+['f-deadline','f-start'].forEach(i=>$(i).addEventListener('input',refreshAuto));
+$('f-old').addEventListener('change',()=>{syncOld();if(!$('f-old').checked)$('f-start').value=ds(todayN());refreshAuto()});
+$('f-steps').addEventListener('change',e=>{if(e.target.classList.contains('st-done'))e.target.closest('.st').classList.toggle('done',e.target.checked)});
+const saveSnooze=()=>{try{localStorage.setItem('loops.snooze',JSON.stringify(snooze))}catch(e){}};
+
+function openList(key){const n=todayN();const items=visible(n).filter(t=>keyOf(t)===key).sort((x,y)=>T(x).dl-T(y).dl);const name=key==='none'?'Без сфери':(sph(key)?.name||'Без назви');const c=key==='none'?'var(--none)':colorOf(key);
+  $('l-h').textContent=name+' · '+items.length;
+  $('l-body').innerHTML=items.map(t=>{const d=T(t);const f=d.ff?' · фокус '+fmt(d.ff[0])+'–'+fmt(d.ff[1]):'';return'<button class="li" data-act="edit" data-v="'+esc(t.id)+'"><i style="background:'+c+'"></i><span>'+esc(t.title||'Без назви')+'<small>'+esc(meta(t,n)+f)+'</small>'+(d.plan?'<small>'+esc(stepsLine(t))+'</small>':'')+'</span></button>'}).join('')||'<p class="mute">Немає задач під поточні фільтри.</p>';
+  const dlg=$('dlg-list');if(!dlg.open)dlg.showModal()}
+
+function drawSpheres(open){const ss=sortedS();$('s-body').innerHTML=ss.length?ss.map((s,i)=>{const c=colorOf(s.id);const pal=open===s.id?'<div class="pal">'+PAL.map((p,j)=>'<button type="button" data-act="sp-color" data-v="'+esc(s.id)+'" data-c="'+p+'" aria-pressed="'+(s.color===p)+'" aria-label="'+PALN[j]+'" style="background:var(--'+p+')"></button>').join('')+'<label>Свій <input type="color" id="sp-custom-'+esc(s.id)+'" data-sid="'+esc(s.id)+'" value="'+(/^#[0-9a-f]{6}$/i.test(s.color||'')?s.color:'#888888')+'"></label></div>':'';return'<div class="spr"><button type="button" class="sw" data-act="sp-pal" data-v="'+esc(s.id)+'" aria-label="Змінити колір" style="background:'+c+'"></button><input class="in" id="sp-name-'+esc(s.id)+'" data-sid="'+esc(s.id)+'" value="'+esc(s.name||'')+'" aria-label="Назва сфери"><button type="button" class="btn" data-act="sp-up" data-v="'+esc(s.id)+'" aria-label="Вище"'+(i?'':' disabled')+'>↑</button><button type="button" class="btn" data-act="sp-del" data-v="'+esc(s.id)+'">Видалити</button></div>'+pal}).join(''):'<p class="mute" style="margin:4px 0 0">Сфер ще немає. Додай першу нижче.</p>';
+  $('s-body').querySelectorAll('input[data-sid]').forEach(el=>el.addEventListener('change',()=>{const s=sph(el.dataset.sid);if(!s)return;if(el.type==='color')put('s',{...s,color:el.value});else{const v=el.value.trim();if(!v){el.value=s.name||'';return}put('s',{...s,name:v})}draw();if(el.type==='color')drawSpheres(s.id)}))}
+let palOpen=null,delArm=null;
+$('s-add').addEventListener('submit',e=>{e.preventDefault();const v=$('s-new').value.trim();if(!v)return;const used=spheres.map(s=>s.color);const c=PAL.find(p=>!used.includes(p))||PAL[spheres.length%8];const ord=spheres.reduce((m,s)=>Math.max(m,s.order??0),0)+1;put('s',{id:uid0('s'),name:v,color:c,order:ord});$('s-new').value='';drawSpheres(palOpen);draw()});
+
+function decideView(mode2){const n=todayN();const q=queue(n);const t=q[0];const body=$('d-body');
+  if(!t){body.innerHTML='<p>Більше нічого не чекає рішення.</p><div class="acts"><button class="btn pri" data-act="close">Готово</button></div>';return}
+  const d=T(t),r=reasonOf(t,n),stp=r==='step'?overdueStep(t,n):null;
+  const why=r==='soft'?'Бажаний дедлайн минув '+fmt(d.dl)+'.':r==='focus'?'Період фокусу закінчився '+fmt(d.ff[1])+'.':'Крок «'+stp.text+'» мав бути '+fmt(pd(stp.date))+'.';
+  const lbl=r==='soft'?'Новий бажаний дедлайн':r==='focus'?'Новий кінець фокусу':'Нова дата кроку';
+  let h='<p style="margin:0 0 4px;font-weight:600;font-size:17px">'+esc(t.title||'Без назви')+'</p><div class="why">'+esc(why)+(q.length>1?' Ще в черзі: '+(q.length-1)+'.':'')+'</div>';
+  if(mode2==='move')h+='<label class="fl" for="dc-date">'+lbl+'</label><input class="in" type="date" id="dc-date" value="'+ds(n+7)+'"><p class="err" id="dc-err" hidden></p><div class="acts"><button class="btn pri" data-act="dc-move-save">Зберегти</button><button class="btn ghost" data-act="dc-back">Назад</button></div>';
+  else if(mode2==='split')h+='<label class="fl" for="dc-step">Менший крок</label><input class="in" id="dc-step" autocomplete="off" value=""><label class="fl" for="dc-date">'+(r==='step'?'Дата меншого кроку':lbl)+'</label><input class="in" type="date" id="dc-date" value="'+ds(n+7)+'"><p class="hint">'+(r==='step'?'Менший крок стане перед цим, а цей лишиться в плані без дати.':'Менший крок стане першим у плані.')+'</p><p class="err" id="dc-err" hidden></p><div class="acts"><button class="btn pri" data-act="dc-split-save">Зберегти</button><button class="btn ghost" data-act="dc-back">Назад</button></div>';
+  else h+='<div class="acts">'+(r==='step'?'<button class="btn pri" data-act="dc-stepdone">Крок зроблено</button><button class="btn" data-act="dc-move">Перенести</button>':'<button class="btn pri" data-act="dc-move">Перенести</button>')+'<button class="btn" data-act="dc-split">Розбити на менший крок</button>'+(r==='focus'?'<button class="btn" data-act="dc-unfocus">Прибрати фокус</button>':'')+'<button class="btn ghost" data-act="dc-later">Пізніше</button></div>';
+  body.innerHTML=h;body.dataset.tid=t.id;body.dataset.r=r;body.dataset.sid=stp?stp.id:'';const f=body.querySelector('input');if(f)f.focus()}
+function applyDecide(withStep){const n=todayN();const body=$('d-body');const t=tasks.find(x=>x.id===body.dataset.tid);if(!t)return decideView();const v=$('dc-date').value;const e=$('dc-err');
+  if(!pd(v)||pd(v)<n){e.textContent='Вибери дату, не раніше сьогодні.';e.hidden=false;return}
+  const r=body.dataset.r,sid=body.dataset.sid;const o={...t,steps:(t.steps||[]).map(x=>({...x})),updated:stamp()};
+  if(withStep){const s=$('dc-step').value.trim();if(!s){e.textContent='Опиши менший крок.';e.hidden=false;return}
+    if(r==='step'){const i=o.steps.findIndex(x=>x.id===sid);const ns={id:uid0('k'),text:s,date:v,done:false};if(i>=0){o.steps[i].date=null;o.steps.splice(i,0,ns)}else o.steps.unshift(ns)}
+    else o.steps.unshift({id:uid0('k'),text:s,date:null,done:false})}
+  if(r==='step'){if(!withStep){const x=o.steps.find(x=>x.id===sid);if(x)x.date=v}}
+  else if(r==='soft'){o.deadline=v;if(pd(o.start)>pd(v)&&!o.hyperOld)o.start=v}else{const f=(t.focus||[])[0]||{};o.focus=[{from:pd(f.from)!=null&&pd(f.from)<=pd(v)?(pd(f.from)<n?ds(n):f.from):ds(n),to:v}]}
+  put('t',o);draw();decideView()}
+
+function csv(){const H=['Назва','Сфера','Тип дедлайну','Дедлайн','Початок','Гіперстара','Кроки','Фокус з','Фокус по','Статус','Зроблено'];const stx=t=>(t.steps||[]).filter(s=>String(s.text||'').trim()).map(s=>(s.done?'✓ ':'')+String(s.text).replace(/\|/g,'/')+(s.date?' @ '+s.date:'')).join(' | ');const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+  const rows=tasks.slice().sort((a,b)=>T(a).dl-T(b).dl).map(t=>{const f=(t.focus||[])[0]||{};return[t.title,t.sphereId&&sph(t.sphereId)?sph(t.sphereId).name:'Без сфери',t.dtype==='fixed'?'фіксований':'бажаний',t.deadline,t.hyperOld?'2026-01-01':t.start,t.hyperOld?'так':'ні',stx(t),f.from,f.to,t.status==='done'?'зроблено':'відкрита',t.doneAt||''].map(q).join(';')});
+  return[H.map(q).join(';'),...rows].join('\r\n')}
+
+function demo(){const n=todayN();const has=tasks.some(t=>t.demo)||spheres.some(s=>s.demo);
+  if(has){tasks.filter(t=>t.demo).map(t=>t.id).forEach(id=>del('t',id));spheres.filter(s=>s.demo).map(s=>s.id).forEach(id=>del('s',id));ui.sel=[];saveUI();draw();return}
+  const base=spheres.reduce((m,s)=>Math.max(m,s.order??0),0);const used=spheres.map(s=>s.color);const free=PAL.filter(p=>!used.includes(p)).concat(PAL);
+  const S=['Робота','Навчання','Побут','Документи'].map((name,i)=>({id:uid0('s'),name,color:free[i],order:base+i+1,demo:true}));S.forEach(s=>put('s',s));
+  const mk=(si,title,dtype,dl,st,old,steps,ff)=>normT({id:uid0('t'),title,sphereId:S[si].id,dtype,deadline:ds(n+dl),start:old?'2026-01-01':ds(n+st),hyperOld:old,steps:steps.map(([x,d,dn])=>({id:uid0('k'),text:x,date:d==null?null:ds(n+d),done:!!dn})),focus:ff?[{from:ds(n+ff[0]),to:ds(n+ff[1])}]:[],status:'open',doneAt:null,created:stamp(),updated:stamp(),demo:true},true);
+  [mk(0,'Аналітична записка про політики підтримки сімей','fixed',5,-20,false,[['Зібрати джерела',null,true],['Дописати розділ про Польщу',1],['Відправити на рецензію',4]],null),
+   mk(0,'Звіт за результатами опитування','soft',26,-40,false,[],null),
+   mk(1,'Курс англійської','soft',120,0,true,[['Пройти один урок',null]],null),
+   mk(1,'Прочитати книгу з методології','soft',45,-70,false,[['Прочитати перший розділ',12]],[8,20]),
+   mk(2,'Полагодити кран на кухні','soft',-6,-35,false,[['Купити прокладку',null]],null),
+   mk(2,'Розібрати балкон','soft',60,0,true,[],null),
+   mk(3,'Оновити закордонний паспорт','fixed',75,0,true,[['Сфотографуватися на документи',-2],['Записатися в ЦНАП онлайн',3]],null)
+  ].forEach(t=>put('t',t));draw()}
+
+
+document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');
+  const dlg=e.target.tagName==='DIALOG'?e.target:null;if(dlg&&!el&&dlg.id!=='dlg-role'&&dlg.id!=='dlg-pass'){dlg.close();return}
+  if(!el)return;const a=el.dataset.act,v=el.dataset.v,n=todayN();
+  const need=()=>{if(!loaded){status('Зачекай, дані ще завантажуються…');return true}if(role!=='main'){status('Змінювати задачі можна лише на головному комп\'ютері.');return true}return false};
+  switch(a){
+    case'scale':ui.scale=v;anchor=todayN();saveUI();draw();break;
+    case'shift':shift(Number(v));break;
+    case'today':anchor=todayN();draw();break;
+    case'plan':ui.plan=v;saveUI();draw();break;
+    case'focus':ui.focus=!ui.focus;saveUI();draw();break;
+    case'hide-old':ui.hideOld=!ui.hideOld;saveUI();draw();break;
+    case'go-focus':ui.focus=true;ui.sel=[];ui.plan='all';ui.hideOld=false;anchor=todayN();saveUI();draw();break;
+    case'chip':{const i=ui.sel.indexOf(v);if(i<0)ui.sel.push(v);else ui.sel.splice(i,1);saveUI();draw();break}
+    case'chip-reset':ui.sel=[];saveUI();draw();break;
+    case'reset-filters':ui.sel=[];ui.plan='all';ui.focus=false;ui.hideOld=false;saveUI();draw();break;
+    case'add':if(need())break;openEditor(null);break;
+    case'edit':{const ld=$('dlg-list');if(ld.open)ld.close();openEditor(v);break}
+    case'sphere-list':openList(v);break;
+    case'close':{const d=el.closest('dialog');if(d)d.close();break}
+    case'dtype':if(role==='main'){setDtype(v);refreshAuto()}break;
+    case'step-add':{if(role!=='main')break;$('f-steps').insertAdjacentHTML('beforeend',stepRow({id:uid0('k'),text:'',date:null,done:false}));$('f-steps').lastElementChild.querySelector('.st-text').focus();break}
+    case'step-del':{if(role!=='main')break;const r=el.closest('.st');if(r)r.remove();if(!$('f-steps').querySelector('.st'))renderSteps([],false);break}
+    case'dc-stepdone':{const t=tasks.find(x=>x.id===$('d-body').dataset.tid);if(t){const sid=$('d-body').dataset.sid;put('t',{...t,steps:(t.steps||[]).map(x=>x.id===sid?{...x,done:true}:x),updated:stamp()});draw()}decideView();break}
+    case'mark-done':{if(need())break;const t=tasks.find(x=>x.id===editId);if(!t)break;const back=t.status==='done';put('t',{...t,status:back?'open':'done',doneAt:back?null:ds(n),updated:stamp()});dlgT.close();draw();status(back?'Задачу повернуто у відкриті.':'Петлю закрито: «'+(t.title||'')+'».');break}
+    case'del-task':{if(need())break;if(el.textContent!=='Точно видалити?'){el.textContent='Точно видалити?';break}del('t',editId);dlgT.close();draw();break}
+    case'spheres':if(need())break;palOpen=null;drawSpheres(null);$('dlg-spheres').showModal();break;
+    case'sp-pal':palOpen=palOpen===v?null:v;drawSpheres(palOpen);break;
+    case'sp-color':{const s=sph(v);if(s){put('s',{...s,color:el.dataset.c});draw();drawSpheres(v)}break}
+    case'sp-up':{const ss=sortedS();const i=ss.findIndex(s=>s.id===v);if(i>0){const x=ss[i-1],y=ss[i];ss[i-1]=y;ss[i]=x;ss.forEach((s,j)=>{if((s.order??0)!==j+1){const k=spheres.findIndex(z=>z.id===s.id);spheres[k]={...s,order:j+1}}});touch();draw();drawSpheres(palOpen)}break}
+    case'sp-del':{if(delArm!==v){delArm=v;el.textContent='Точно?';break}delArm=null;tasks=tasks.map(t=>t.sphereId===v?{...t,sphereId:null,updated:stamp()}:t);del('s',v);ui.sel=ui.sel.filter(k=>k!==v);saveUI();drawSpheres(null);draw();break}
+    case'decide':if(role!=='main')break;decideView();$('dlg-decide').showModal();break;
+    case'dc-move':decideView('move');break;
+    case'dc-split':decideView('split');break;
+    case'dc-back':decideView();break;
+    case'dc-move-save':applyDecide(false);break;
+    case'dc-split-save':applyDecide(true);break;
+    case'dc-unfocus':{const t=tasks.find(x=>x.id===$('d-body').dataset.tid);if(t){put('t',{...t,focus:[],updated:stamp()});draw()}decideView();break}
+    case'dc-later':{const id=$('d-body').dataset.tid;snooze[id]=n+1;saveSnooze();draw();decideView();break}
+    case'done':{const items=tasks.filter(t=>t.status==='done').sort((x,y)=>String(y.doneAt||'').localeCompare(String(x.doneAt||'')));$('l-h').textContent='Зроблені · '+items.length;$('l-body').innerHTML=items.map(t=>'<button class="li" data-act="edit" data-v="'+esc(t.id)+'"><i style="background:'+colorOf(t.sphereId)+'"></i><span>'+esc(t.title||'Без назви')+'<small>'+(t.doneAt&&pd(t.doneAt)!=null?'закрито '+esc(fmtY(pd(t.doneAt))):'закрито')+'</small></span></button>').join('')||'<p class="mute">Ще жодної закритої петлі.</p>';const d=$('dlg-list');if(!d.open)d.showModal();break}
+    case'csv':download('petli-'+ds(n)+'.csv','\ufeff'+csv(),'text/csv;charset=utf-8');break;
+    case'json':download('petli-'+ds(n)+'.json',JSON.stringify({app:'Незакриті петлі',format:1,v:DV,saved:localSaved||stamp(),spheres,tasks},null,2),'application/json');break;
+    case'demo':if(need())break;demo();break;
+    case'filters':{const o=$('side').classList.toggle('open');el.setAttribute('aria-expanded',o);el.firstChild.textContent=o?'Сховати фільтри ':'Фільтри ';break}
+    case'settings':drawSettings();$('dlg-set').showModal();break;
+    case'pick-dir':pickDir().then(drawSettings);break;
+    case'grant':grant();break;
+    case'unlock':unlockMain();break;
+    case'retry':afterConnect();break;
+    case'change-pass':changePass();break;
+    case'forget-key':idb.del('key').then(()=>status('Пароль забуто на цьому пристрої. Наступного разу трекер його запитає.')).catch(()=>{});break;
+    case'notify':if(lsGet('petli.notify')==='1'&&canNotify()&&Notification.permission==='granted'){lsSet('petli.notify','0');drawSettings()}else notifyOn();break;
+    case'import':if(need())break;$('imp-file').value='';$('imp-file').click();break;
+    case'imp-add':$('dlg-import').close();applyImport(false);break;
+    case'imp-replace':if(el.textContent!=='Точно замінити?'){el.textContent='Точно замінити?';break}$('dlg-import').close();applyImport(true);break;
+    case'view-open':$('view-file').value='';$('view-file').click();break;
+    case'view-unlock':idb.get('snap').then(t=>t?viewOpenText(t):$('view-file').click()).catch(()=>{});break;
+    case'role-main':chooseRole('main');break;
+    case'role-view':chooseRole('view');break;
+    case'role-change':$('dlg-set').close();$('dlg-role').showModal();break;
+    case'install':if(installEvt){installEvt.prompt();installEvt.userChoice.finally(()=>{installEvt=null;drawSettings()})}break;
+  }
+});
+$('dlg-spheres').addEventListener('close',()=>{delArm=null;palOpen=null});
+$('imp-file').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];if(f){$('dlg-set').open&&$('dlg-set').close();importFile(f)}});
+$('view-file').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];if(f)f.text().then(viewOpenText)});
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;drawSettings()});
+
+let booted=false;
+async function boot(){
+  document.body.classList.toggle('view',role==='view');
+  if(role!=='main'&&role!=='view'){loaded=true;draw();const d=$('dlg-role');if(!d.open)d.showModal();return}
+  if(booted)return;booted=true;
+  const k=await idb.get('key').catch(()=>null);if(k&&k.key&&k.salt){cKey=k.key;cSalt=b64d(k.salt)}
+  if(role==='view'){
+    const snap=await idb.get('snap').catch(()=>null);
+    if(snap){try{const box=parseBox(snap);if(cKey&&b64e(cSalt)===box.salt){applyData(await unseal(box,cKey));setSync('view-ok')}else setSync('view-locked')}catch(e){setSync('view-locked')}}
+    else setSync('view-empty');
+    loaded=true;draw();return}
+  const local=await idb.get('data').catch(()=>null);if(local)applyData(local);
+  loaded=true;draw();
+  if(!hasFS)return setSync('nofs');
+  dirH=await idb.get('dir').catch(()=>null);
+  if(!dirH)return setSync('nodir');
+  let p='prompt';try{p=await dirH.queryPermission({mode:'readwrite'})}catch(e){}
+  if(p!=='granted')return setSync('perm');
+  await connect();
+  setTimeout(checkNotify,3000);
+}
+setInterval(()=>{draw();checkNotify()},30*60*1000);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&loaded)draw()});
+let lastW=0;const calRO=new ResizeObserver(en=>{const w=Math.round(en[0].contentRect.width);if(Math.abs(w-lastW)>20){lastW=w;if(ui.scale==='year')draw()}});calRO.observe($('cal'));
+if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+draw();boot();
+
+}
+</script>
+</body>
+</html>
